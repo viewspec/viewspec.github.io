@@ -1,0 +1,17 @@
+screen "Task Order"
+
+summary "Tasks that are reordered by a handle, with long titles cut off"
+
+View
+  Card width=md
+    List "Tasks"
+      Stack row gap=sm
+        Button "Move" label=hidden
+          Icon "grip-vertical"
+        Text "Write the release notes for the next version" width=full lines=1
+        Badge "Today"
+      Stack row gap=sm
+        Button "Move" label=hidden
+          Icon "grip-vertical"
+        Text "Call the printer" width=full lines=1
+        Badge "Friday"

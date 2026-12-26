@@ -1,0 +1,14 @@
+screen "Filter Drawer"
+
+summary "A drawer in which only the choices scroll"
+
+View
+  Button "Filters"
+  Overlay "Edit filters" placement=bottom
+    Text "Choose what to see." size=sm
+    Scroll vertical height=full
+      Checkbox "In stock"
+      Checkbox "On sale"
+      Checkbox "Free delivery"
+      Checkbox "Rated 4 or more"
+    Button "Apply" width=full

@@ -1,0 +1,13 @@
+screen "Filter Drawer"
+
+uses "./filter-drawer.vl"
+
+resource Products
+
+when "Filters" is pressed
+  open "Edit filters"
+
+when "Apply" is pressed
+  apply the chosen filters
+  invalidate Products
+  close "Edit filters"

@@ -1,0 +1,33 @@
+screen "Payments Table"
+
+summary "A long table whose header and first column stay in place"
+
+View
+  Scroll vertical height=sm
+    Scroll horizontal
+      Table "Payments" label=hidden
+        Row header pin=top
+          Text "Customer" pin=left
+          Text "Email"
+          Text "Status"
+          Text "Amount"
+        Row
+          Text "Ken"
+          Text "ken@example.com"
+          Text "Paid"
+          Text "$316.00"
+        Row
+          Text "Abe"
+          Text "abe@example.com"
+          Text "Paid"
+          Text "$242.00"
+        Row
+          Text "Silas"
+          Text "silas@example.com"
+          Text "Failed"
+          Text "$874.00"
+        Row
+          Text "Carmella"
+          Text "carmella@example.com"
+          Text "Paid"
+          Text "$721.00"

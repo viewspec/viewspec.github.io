@@ -1,0 +1,15 @@
+screen "Hiding Header"
+
+uses "./hiding-header.vl"
+
+when "Article" is scrolled down
+  close "Header"
+
+when "Article" is scrolled up
+  open "Header"
+
+when "Home" is pressed
+  transition "Home"
+
+when "Search" is pressed
+  transition "Search"

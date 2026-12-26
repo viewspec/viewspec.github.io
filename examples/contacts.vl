@@ -1,0 +1,14 @@
+screen "Contacts"
+
+summary "Names in groups whose letter stays until the next group arrives"
+
+View
+  Scroll vertical height=full
+    List
+      Text "A" size=lg pin=top
+      Link "Alice"
+      Link "Andrew"
+    List
+      Text "B" size=lg pin=top
+      Link "Bora"
+      Link "Brian"

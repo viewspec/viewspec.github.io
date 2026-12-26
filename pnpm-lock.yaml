@@ -1,0 +1,32 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@viewspec/core':
+        specifier: 2026.12.0
+        version: 2026.12.0
+      '@viewspec/renderer-svg':
+        specifier: 2026.12.0
+        version: 2026.12.0
+
+packages:
+
+  '@viewspec/core@2026.12.0':
+    resolution: {integrity: sha512-vI/8pDnue5lfSmuLQ9Hu6D9mt69GRoZVNnYzHkI8Z/ovoDuOYYHeHjEXcWMvvnnrbb8+smg8fe3PPYNsBZWQqA==}
+
+  '@viewspec/renderer-svg@2026.12.0':
+    resolution: {integrity: sha512-QDx4WJIfa9AkVsOub/fDBl5vPEk1sluoFbUkPEiWcEPWOc+1uAHHmde74/7tx/uWbNNhNkHWsvR7MYHAfHM6CA==}
+
+snapshots:
+
+  '@viewspec/core@2026.12.0': {}
+
+  '@viewspec/renderer-svg@2026.12.0':
+    dependencies:
+      '@viewspec/core': 2026.12.0

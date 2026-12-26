@@ -1,0 +1,19 @@
+screen "Documentation"
+
+summary "Three columns that scroll on their own, with the current section marked"
+
+View
+  Stack row gap=lg height=full
+    Scroll vertical width=sm
+      List "Guides"
+        Link "Getting started"
+        Link "Settings"
+    Scroll vertical width=full
+      Section "Install"
+        Text "Run the installer and follow its steps."
+      Section "Configure"
+        Text "Open the settings file and choose a language."
+    Scroll vertical width=sm
+      List "On this page"
+        Link "Install"
+        Link "Configure"

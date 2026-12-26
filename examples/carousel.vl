@@ -1,0 +1,13 @@
+screen "Photo Carousel"
+
+summary "One photo at a time, with a part of the next one visible"
+
+View
+  Scroll horizontal snap peek
+    Stack row gap=md
+      Card width=full
+        Image "Beach at sunrise" ratio=16:9 width=full
+      Card width=full
+        Image "Harbor at noon" ratio=16:9 width=full
+      Card width=full
+        Image "Lighthouse at night" ratio=16:9 width=full

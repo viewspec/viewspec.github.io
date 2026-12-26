@@ -1,0 +1,20 @@
+screen "Message Composer"
+
+uses "./message-composer.vl"
+
+form MessageForm @send
+  field message
+    label "Message"
+    type textarea
+
+when "Add files" is pressed
+  let the user choose files
+
+action send
+  input
+    message
+  success
+    empty the message field
+  exception
+    network
+      message "Your message was not sent. Try again."

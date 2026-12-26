@@ -1,0 +1,12 @@
+screen "Hiding Header"
+
+summary "A header that makes room while reading and returns when scrolling back"
+
+View
+  Section "Header" label=hidden pin=top
+    Stack row between
+      Link "Home"
+      Button "Search"
+  Section "Article" label=hidden
+    Text "Designing for long pages" size=xl
+    Text "Readers scroll down to read and up to find their way."

@@ -1,0 +1,11 @@
+screen "Message Composer"
+
+summary "A message field that grows, with its buttons inside"
+
+View
+  Form
+    TextArea "Message" label=hidden placeholder="Ask anything" lines=1-6
+      Button "Add files" label=hidden pin=bottom-left
+        Icon "plus"
+      Button "Send" label=hidden pin=bottom-right
+        Icon "arrow-up"

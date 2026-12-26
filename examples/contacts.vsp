@@ -1,0 +1,6 @@
+screen "Contacts"
+
+uses "./contacts.vl"
+
+when "Alice", "Andrew", "Bora", or "Brian" is pressed
+  transition "Contact"

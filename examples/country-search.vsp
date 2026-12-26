@@ -1,0 +1,22 @@
+screen "Country Search"
+
+uses "./country-search.vl"
+
+resource Countries
+
+state
+  country: text
+
+show each item in Countries like the samples in "Results"
+show "No country found." when Countries is empty
+
+when "Country" changes
+  invalidate Countries
+  open "Countries"
+
+when "Kenya", "Korea", or "Kuwait" is pressed
+  update country
+  close "Countries"
+
+when "Clear" is pressed
+  update country "empty"

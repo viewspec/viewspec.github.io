@@ -1,0 +1,10 @@
+screen "Task Order"
+
+uses "./task-order.vl"
+
+resource Tasks
+
+show each item in Tasks like the samples in "Tasks"
+
+when "Move" is dragged
+  move the task to where it is dropped

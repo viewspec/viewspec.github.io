@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import "./build.js";
+import { content } from "./content.js";
+
+const pages = Object.entries(content).map(([language, { path, title, description }]) => ({
+  language, path, title, description, html: readFileSync(`dist${path}index.html`, "utf8"),
+}));
+
+const shape = (value) =>
+  Array.isArray(value) ? value.map(shape) : typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value;
+
+test("both languages have the same content structure", () => {
+  assert.deepEqual(shape(content.ko), shape(content.en));
+});
+
+for (const { language, path, title, description, html } of pages) {
+  test(`${language}: search engines get a complete head`, () => {
+    assert.ok(title.length <= 65 && description.length <= 170, `${title.length} ${description.length}`);
+    assert.equal(html.match(/<h1/g).length, 1);
+    assert.ok(html.includes(`<link rel="canonical" href="https://viewspec.github.io${path}">`));
+    for (const other of pages) assert.ok(html.includes(`hreflang="${other.language}" href="https://viewspec.github.io${other.path}"`));
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    const faq = data["@graph"].find((item) => item["@type"] === "FAQPage");
+    assert.equal(faq.mainEntity.length, content[language].faq.items.length);
+  });
+
+  test(`${language}: local links and files exist`, () => {
+    for (const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (target.startsWith("#")) assert.ok(html.includes(`id="${target.slice(1)}"`), target);
+      else if (target.startsWith("/")) assert.ok(existsSync(`dist${target}`), target);
+    }
+  });
+}

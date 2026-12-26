@@ -1,0 +1,14 @@
+screen "Chat"
+
+uses "./chat.vl"
+
+resource Messages
+
+show each item in Messages like the samples in "Messages"
+show "Latest messages" when "Messages" is not at the end
+
+when "Messages" is scrolled to the start
+  load earlier messages and keep the message being read in place
+
+when "Latest messages" is pressed
+  scroll to the last message

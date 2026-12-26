@@ -1,0 +1,16 @@
+screen "Country Search"
+
+summary "Suggestions as wide as the field, which scroll when there are many"
+
+View
+  Input "Country" placeholder="Type a country"
+    Icon "search" pin=left
+    Button "Clear" label=hidden pin=right
+      Icon "x"
+  Overlay "Countries" placement=anchor width=anchor label=hidden
+    Scroll vertical height=sm
+      List "Results" label=hidden
+        Button "Kenya"
+        Button "Korea"
+        Button "Kuwait"
+    Text "No country found."

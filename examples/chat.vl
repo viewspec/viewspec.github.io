@@ -1,0 +1,13 @@
+screen "Chat"
+
+summary "A conversation that follows the newest message"
+
+View
+  Scroll vertical height=md follow=end
+    List "Messages" label=hidden
+      Text "How do I reset it?"
+      Text "Press and hold the button for five seconds."
+      Text "The light blinks now."
+      Text "Good. Let go, and it starts again."
+    Button "Latest messages" pin=bottom
+      Icon "arrow-down"
