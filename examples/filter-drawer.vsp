@@ -8,6 +8,6 @@ when "Filters" is pressed
   open "Edit filters"
 
 when "Apply" is pressed
-  apply the chosen filters
+  do apply the chosen filters
   invalidate Products
   close "Edit filters"
