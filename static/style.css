@@ -175,3 +175,4 @@ footer { padding-block: 28px; }
   .devices > div:nth-child(3) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (forced-colors: active) { .solid, .field, .field span, .copy button, dialog form button { border: 1px solid; } }
