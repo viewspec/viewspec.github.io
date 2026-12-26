@@ -122,7 +122,8 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .copy button { flex: none; align-self: center; min-width: 72px; min-height: 44px; border: 0; border-radius: 4px; background: #333; color: #fff; font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
 .copy button:focus-visible { outline-color: var(--orange); outline-offset: -3px; }
 .editors { margin-top: 32px; }
-#parser h2, #faq h2 { margin-bottom: 16px; }
+#examples h2, #parser h2, #faq h2 { margin-bottom: 16px; }
+.note { margin-bottom: clamp(28px, 4vw, 48px); }
 #parser .row { margin-top: 12px; }
 
 .faq details { border-top: 1px solid var(--line); }

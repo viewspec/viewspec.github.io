@@ -52,7 +52,7 @@ function render(language) {
   const page = content[language];
   const { hero, platforms, why, install, parser, faq, docs } = page;
   const url = site + page.path;
-  const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" data-copy="${escape(text)}">${page.copy}</button></div>`;
+  const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
   const composerSource = highlight(loadExample("message-composer").vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
     .replace(' label=hidden placeholder="Ask anything"', "").replaceAll(" label=hidden", ""))
     .replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>");
@@ -132,6 +132,7 @@ ${code(composerSource)}
 </div></div>
 <section class="wrap" id="examples">
 <h2>${page.examples.title}</h2>
+<p class="note">${page.examples.note}</p>
 <div class="examples">
 ${examples.map(([name, word], index) => {
     const { vl, vsp, width, height } = loadExample(name);
@@ -179,8 +180,9 @@ ${examples.map(([name, word], index) => {
 <script>
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
   await navigator.clipboard.writeText(button.dataset.copy);
-  button.textContent = ${JSON.stringify(page.copied)};
-  setTimeout(() => { button.textContent = ${JSON.stringify(page.copy)}; }, 2000);
+  const label = button.ariaLabel;
+  button.textContent = button.ariaLabel = ${JSON.stringify(page.copied)};
+  setTimeout(() => { button.textContent = ${JSON.stringify(page.copy)}; button.ariaLabel = label; }, 2000);
 });
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
 for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
