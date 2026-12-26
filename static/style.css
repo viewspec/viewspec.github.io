@@ -106,10 +106,13 @@ h1 { max-width: 15em; }
 .examples h3 button:focus-visible { outline: 0; }
 .examples h3 button:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 6px; }
 .examples article > code { background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; font-size: var(--text-small); white-space: nowrap; }
-dialog { width: min(1120px, 100% - 32px); max-height: calc(100dvh - 32px); padding: 20px; border: 0; border-radius: 26px; outline: 1px solid var(--edge); outline-offset: -1px; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
+dialog { width: min(1120px, 100% - 32px); max-height: calc(100dvh - 32px); scroll-padding-block-start: 88px; padding: 20px; border: 0; border-radius: 26px; outline: 1px solid var(--edge); outline-offset: -1px; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
 dialog::backdrop { background: var(--backdrop); }
-dialog form { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: var(--text-subhead); }
+dialog form { position: sticky; top: -20px; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: -20px -20px 0; padding: 20px 20px 12px; background: var(--bg); font-size: var(--text-subhead); }
 dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-radius: 6px; background: var(--button); color: var(--on-button); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
+.drawing { margin-bottom: 24px; overflow-x: auto; background: var(--drawing-canvas); border-radius: 6px; outline: 1px solid var(--hairline); outline-offset: -1px; }
+.drawing:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.drawing img { display: block; margin-inline: auto; }
 
 .devices { display: grid; grid-template-columns: 5fr 3fr 5fr; gap: 24px 48px; align-items: end; font-weight: 700; text-align: center; }
 .devices > div > div { position: relative; height: 300px; margin-bottom: 12px; font-weight: 400; text-align: left; color: var(--drawing-ink); background: var(--drawing-bg); }
@@ -174,5 +177,5 @@ footer { padding-block: 28px; }
   .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .devices > div:nth-child(3) { grid-column: 1 / -1; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media (forced-colors: active) { .solid, .field, .field span, .copy button, dialog form button { border: 1px solid; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

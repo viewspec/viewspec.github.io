@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import "./build.js";
-import { content } from "./content.js";
+import { content, examples } from "./content.js";
 
 const pages = Object.entries(content).map(([language, { path, title, description }]) => ({
   language, path, title, description, html: readFileSync(`dist${path}index.html`, "utf8"),
@@ -33,3 +33,15 @@ for (const { language, path, title, description, html } of pages) {
     }
   });
 }
+
+test("each example opens a full-size drawing and marks its words once", () => {
+  const { html } = pages[0];
+  const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);
+  assert.equal(dialogs.length, examples.length);
+  for (const [index, dialog] of dialogs.entries()) {
+    const [name, word] = examples[index];
+    assert.ok(dialog.includes(`src="/wireframes/${name}.svg"`), name);
+    assert.ok(dialog.includes(`<mark>${word}</mark>`), name);
+    assert.ok(!dialog.includes("<mark><mark>"), name);
+  }
+});

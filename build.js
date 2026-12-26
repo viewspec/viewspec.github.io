@@ -143,7 +143,7 @@ ${examples.map(([name, word], index) => {
     const marked = new RegExp(word.replace(/^\w+=?/, "(?:<[bu]>)?$&(?:</[bu]>)?"), "g");
     const mark = (source) => highlight(source).replace(marked, `<mark>${word}</mark>`);
     return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
-<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="pair"><div>${code(mark(vl), `${name}.vl`)}</div><div>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
+<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="drawing" tabindex="0" role="group" aria-label="${page.examples.alt} ${title}"><img src="/wireframes/${name}.svg" alt="" width="${width}" height="${height}" loading="lazy"></div><div class="pair"><div>${code(mark(vl), `${name}.vl`)}</div><div>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
   }).join("\n")}
 </div>
 <p class="more">${page.examples.more}</p>
