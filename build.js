@@ -24,7 +24,8 @@ function highlight(source) {
   }).join("\n");
 }
 
-const code = (source) => `<pre tabindex="0"><code>${source}</code></pre>`;
+/** A named block can scroll sideways, so the keyboard must reach it. */
+const code = (source, name) => `<pre${name ? ` tabindex="0" role="group" aria-label="${name}"` : ""}><code>${source}</code></pre>`;
 
 /** Reads a pair of examples, stops the build when it has a mistake, and draws its wireframe. */
 function loadExample(name) {
@@ -125,9 +126,9 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
 <div class="demo">
 <blockquote>${hero.said}</blockquote>
-${code(composerSource)}
+${code(composerSource, "message-composer.vl")}
 <div class="live"><label for="message">${hero.try}</label><div class="field"><textarea id="message" rows="1">${hero.draft}</textarea>
-<button type="button" aria-label="${hero.add}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" aria-label="${hero.send}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div></div>
 </div>
 </div></div>
 <section class="wrap" id="examples">
@@ -141,7 +142,7 @@ ${examples.map(([name, word], index) => {
     const image = `<img src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
     const mark = (source) => highlight(source).replaceAll(word, `<mark>${word}</mark>`).replaceAll(word.replace(/^(\w+)=/, "<u>$1=</u>"), `<mark>${word}</mark>`);
     return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
-<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="pair"><div>${code(mark(vl))}</div><div>${code(mark(vsp))}</div></div></dialog></article>`;
+<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="pair"><div>${code(mark(vl), `${name}.vl`)}</div><div>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
   }).join("\n")}
 </div>
 <p class="more">${page.examples.more}</p>
@@ -149,9 +150,9 @@ ${examples.map(([name, word], index) => {
 <section class="tint"><div class="wrap">
 <h2>${platforms.title}</h2>
 <div class="devices">
-<div><div class="web"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
-<div><div class="phone"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
-<div><div class="term"><p>${platforms.field}_</p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
+<div><div class="web" aria-hidden="true"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
+<div><div class="phone" aria-hidden="true"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
+<div><div class="term" aria-hidden="true"><p>${platforms.field}_</p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
 </div>
 </div></section>
 <section class="wrap" id="why">
@@ -165,11 +166,12 @@ ${examples.map(([name, word], index) => {
 <div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
 <div><h3>${install.human}</h3>${copyable("npm install --global @viewspec/cli")}</div>
 </div>
+<p id="copy-status" role="status"></p>
 <p class="editors"><strong>${install.editors}</strong> <a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">VS Code</a> <a href="https://github.com/viewspec/viewspec.nvim">Neovim</a> <a href="${docs.zed}">Zed</a> <a href="${docs.editors}">${install.other}</a></p>
 </div></section>
 <section class="wrap split" id="parser">
 <div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
-<div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`)}</div>
+<div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
 </section>
 <section class="tint" id="faq"><div class="wrap split">
 <h2>${faq.title}</h2>
@@ -178,11 +180,15 @@ ${examples.map(([name, word], index) => {
 </main>
 <footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
 <script>
+let timer;
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
-  await navigator.clipboard.writeText(button.dataset.copy);
-  const label = button.ariaLabel;
-  button.textContent = button.ariaLabel = ${JSON.stringify(page.copied)};
-  setTimeout(() => { button.textContent = ${JSON.stringify(page.copy)}; button.ariaLabel = label; }, 2000);
+  const status = document.getElementById("copy-status");
+  clearTimeout(timer);
+  status.textContent = "";
+  const copied = await navigator.clipboard.writeText(button.dataset.copy).then(() => true, () => false);
+  if (!copied) getSelection().selectAllChildren(button.previousElementSibling.firstChild);
+  status.textContent = copied ? ${JSON.stringify(page.copied)} : ${JSON.stringify(page.copyFailed)};
+  if (copied) timer = setTimeout(() => { status.textContent = ""; }, 4000);
 });
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
 for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });

@@ -52,7 +52,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 .top, .hero, .band { color-scheme: light; background: var(--orange); color: #111; }
 .top a, .band a { color: inherit; }
-.top :focus-visible, .hero :focus-visible, .band :focus-visible { outline-color: #111; }
+.skip:focus-visible, .top :focus-visible, .hero :focus-visible, .band :focus-visible { outline-color: #111; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; padding-block: 16px; }
 .bar a { text-decoration: none; padding-block: 10px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--text-subhead); }
@@ -68,9 +68,9 @@ h1 { max-width: 15em; }
 .field { position: relative; background: #fff; border-radius: 34px; padding: 22px 24px 68px; }
 .field:focus-within { outline: 3px solid #111; }
 .field textarea { display: block; width: 100%; max-height: calc(6 * 1.5em); padding: 0; border: 0; outline: 0; resize: none; background: none; color: #111; font: inherit; line-height: 1.5; overflow-y: auto; }
-.field button { position: absolute; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #eceae8; color: #111; cursor: pointer; display: grid; place-items: center; }
-.field button:first-of-type { left: 12px; }
-.field button:last-of-type { right: 12px; background: #111; color: #fff; }
+.field span { position: absolute; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #eceae8; color: #111; pointer-events: none; display: grid; place-items: center; }
+.field span:first-of-type { left: 12px; }
+.field span:last-of-type { right: 12px; background: #111; color: #fff; }
 .field svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .field path { vector-effect: non-scaling-stroke; }
 
@@ -93,8 +93,8 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 
 .devices { display: grid; grid-template-columns: 5fr 3fr 5fr; gap: 24px 48px; align-items: end; font-weight: 700; text-align: center; }
 .devices > div > div { position: relative; height: 300px; margin-bottom: 12px; font-weight: 400; text-align: left; color: #111; background: #fff; }
-.devices p { position: absolute; margin: 0; font-size: var(--text-small); line-height: 1.4; }
-.devices i { position: absolute; font-style: normal; font-size: var(--text-small); line-height: 24px; text-align: center; width: 24px; height: 24px; border-radius: 50%; background: #eceae8; }
+.devices p { position: absolute; margin: 0; font-size: 15px; line-height: 1.4; }
+.devices i { position: absolute; font-style: normal; font-size: 15px; line-height: 24px; text-align: center; width: 24px; height: 24px; border-radius: 50%; background: #eceae8; }
 .devices i:last-child { background: #111; color: #fff; }
 .web { border: 1px solid #8d8782; border-radius: 8px; }
 .web > span { position: absolute; inset: 0 0 auto; height: 24px; border-radius: 7px 7px 0 0; background: #d8d5d2; }
@@ -121,7 +121,8 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .copy code { white-space: pre-wrap; }
 .copy button { flex: none; align-self: center; min-width: 72px; min-height: 44px; border: 0; border-radius: 4px; background: #333; color: #fff; font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
 .copy button:focus-visible { outline-color: var(--orange); outline-offset: -3px; }
-.editors { margin-top: 32px; }
+#copy-status { min-height: 1.7em; margin-top: 8px; }
+.editors { margin-top: 12px; }
 #examples h2, #parser h2, #faq h2 { margin-bottom: 16px; }
 .note { margin-bottom: clamp(28px, 4vw, 48px); }
 #parser .row { margin-top: 12px; }

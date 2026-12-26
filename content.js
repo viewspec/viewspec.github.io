@@ -31,8 +31,6 @@ export const content = {
       said: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines.”",
       try: "Type to try it",
       draft: "Add lines here.\nThe field stops at six.",
-      add: "Add files",
-      send: "Send",
     },
     examples: {
       title: "A few words instead of a paragraph",
@@ -71,7 +69,8 @@ export const content = {
     ],
     docs: { editors: `${blob}/docs/editor-support.md#other-editors`, zed: `${blob}/editors/zed/README.md`, vl: `${blob}/docs/viewlayout-spec.md`, vsp: `${blob}/docs/viewspec-spec.md` },
     copy: "Copy",
-    copied: "Copied",
+    copied: "Copied the command.",
+    copyFailed: "Unable to copy. The command is selected, so copy it yourself.",
   },
   ko: {
     path: "/ko/",
@@ -88,8 +87,6 @@ export const content = {
       said: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯 줄까지만 커지게.”",
       try: "직접 입력해 보세요",
       draft: "줄을 추가해 보세요.\n여섯 줄에서 멈춥니다.",
-      add: "파일 추가",
-      send: "보내기",
     },
     examples: {
       title: "긴 설명 대신 몇 단어",
@@ -128,6 +125,7 @@ export const content = {
     ],
     docs: { editors: `${blob}/docs/ko/editor-support.md`, zed: `${blob}/docs/ko/editor-support.md`, vl: `${blob}/docs/ko/viewlayout-spec.md`, vsp: `${blob}/docs/ko/viewspec-spec.md` },
     copy: "복사",
-    copied: "복사됨",
+    copied: "명령을 복사했습니다.",
+    copyFailed: "복사하지 못했습니다. 명령을 선택해 두었으니 직접 복사하세요.",
   },
 };
