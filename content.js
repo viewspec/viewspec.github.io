@@ -25,7 +25,7 @@ export const content = {
     skip: "Skip to content",
     nav: [["#examples", "Examples"], ["#install", "Install"], ["#faq", "FAQ"]],
     hero: {
-      title: "The UI that is hard to explain to an AI, written down",
+      title: "The UI that is hard to explain to an\u00a0AI, written down",
       lead: "One grammar for what a screen shows and does, on every platform.",
       start: "Install",
       said: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines.”",
@@ -81,7 +81,7 @@ export const content = {
     skip: "본문으로 건너뛰기",
     nav: [["#examples", "예시"], ["#install", "설치"], ["#faq", "FAQ"]],
     hero: {
-      title: "AI에게 설명하기 어려운 UI, 직관적으로 적으세요",
+      title: "AI에게 설명하기 어려운\u00a0UI, 직관적으로 적으세요",
       lead: "플랫폼과 언어에 상관없이, 명세와 동작을 하나의 문법으로.",
       start: "설치하기",
       said: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯 줄까지만 커지게.”",
@@ -100,7 +100,7 @@ export const content = {
     platforms: { title: "한 번 적고, 어디서나 구현", items: ["웹", "휴대폰", "터미널"], field: "무엇이든 물어보세요" },
     why: {
       title: "Figma, JSDoc, 그리고 ViewSpec",
-      items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "화면이 무엇을 보여 주고 무엇을 하는지"]],
+      items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "화면이 보여\u00a0주는\u00a0것과 하는\u00a0일"]],
       together: "함께 쓰세요.",
     },
     install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기", editors: "에디터", other: "다른 에디터" },
