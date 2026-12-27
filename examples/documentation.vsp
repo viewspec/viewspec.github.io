@@ -7,10 +7,10 @@ state
 
 when Section "Install" or "Configure" comes into view
   update currentSection
-  mark the link of that section in "On this page"
+  do mark the link of that section in "On this page"
 
 when Link "Install" or "Configure" is pressed
-  scroll to that section
+  do scroll to that section
 
 when "Getting started" is pressed
   transition "Getting started"

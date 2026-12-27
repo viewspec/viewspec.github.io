@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { parseViewLayout, parseViewSpec, validatePair } from "@viewspec/core";
 import { renderWireframe } from "@viewspec/renderer-svg";
-import { content } from "./content.js";
+import { content, examples } from "./content.js";
 
 const site = "https://viewspec.github.io";
 const repo = "https://github.com/viewspec/viewspec";
@@ -24,7 +24,8 @@ function highlight(source) {
   }).join("\n");
 }
 
-const code = (source) => `<pre tabindex="0"><code>${source}</code></pre>`;
+/** A named block can scroll sideways, so the keyboard must reach it. */
+const code = (source, name) => `<pre${name ? ` tabindex="0" role="group" aria-label="${name}"` : ""}><code>${source}</code></pre>`;
 
 /** Reads a pair of examples, stops the build when it has a mistake, and draws its wireframe. */
 function loadExample(name) {
@@ -39,28 +40,23 @@ function loadExample(name) {
   return { vl, vsp, width: Math.round(width), height: Math.round(height) };
 }
 
-const mistake = 'screen "Login"\n\nView\n  Buton "Continue"\n';
-const { line, column, code: rule, message } = parseViewLayout(mistake).diagnostics[0];
-
-const parserSample = `import { parseViewLayout } from "@viewspec/core";
-
-const layout = parseViewLayout(\`screen "Login"
+const parserSample = `const { diagnostics } = parseViewLayout(\`screen "Login"
 
 View
   Buton "Continue"
 \`);
 
-console.log(layout.screen);
-console.log(layout.diagnostics[0].fix);`;
-const parsed = parseViewLayout(mistake);
-const parserOutput = `${parsed.screen}\n${JSON.stringify(parsed.diagnostics[0].fix, null, 2)}`;
+console.log(diagnostics[0].fix.title);`;
+const parserOutput = parseViewLayout('screen "Login"\n\nView\n  Buton "Continue"\n').diagnostics[0].fix.title;
 
 function render(language) {
   const page = content[language];
-  const { hero, platforms, files, examples, why, flow, install, tools, parser, faq, contribute } = page;
+  const { hero, platforms, why, install, parser, faq, docs } = page;
   const url = site + page.path;
-  const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" data-copy="${escape(text)}">${page.copy}</button></div>`;
-  const composer = loadExample("message-composer");
+  const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
+  const composerSource = highlight(loadExample("message-composer").vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
+    .replace(' label=hidden placeholder="Ask anything"', "").replaceAll(" label=hidden", ""))
+    .replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>");
 
   const data = {
     "@context": "https://schema.org",
@@ -82,7 +78,7 @@ function render(language) {
         "@type": "FAQPage",
         "@id": `${url}#faq`,
         inLanguage: language,
-        mainEntity: faq.items.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+        mainEntity: faq.items.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: text.replace(/<[^>]+>/g, "") } })),
       },
     ],
   };
@@ -113,8 +109,8 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap"></noscript>
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
 </head>
@@ -122,102 +118,81 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <a class="skip" href="#main">${page.skip}</a>
 <header class="top"><div class="wrap bar">
 <a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a>
-<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}</nav>
-${languages.filter((other) => other !== language).map((other) => `<a class="lang" href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}
+<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a href="${repo}">GitHub</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
 </div></header>
 <main id="main">
-<div class="hero">
-<div class="wrap intro">
+<div class="hero"><div class="wrap">
 <h1>${hero.title}</h1>
-<div>
-<p>${hero.lead}</p>
-<p class="actions"><a class="solid" href="#install">${hero.start}</a><a href="${repo}">${hero.github}</a></p>
+<div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
+<div class="demo">
+<blockquote>${hero.said}</blockquote>
+${code(composerSource, "message-composer.vl")}
+<div class="live"><label for="message">${hero.try}</label><div class="field"><textarea id="message" rows="1">${hero.draft}</textarea>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div></div>
 </div>
-</div>
-<div class="wrap demo">
-<figure class="said"><figcaption>${hero.saidLabel}</figcaption><blockquote>${hero.said}</blockquote></figure>
-<figure class="written"><figcaption>${hero.writtenLabel}</figcaption>${code(highlight(composer.vl.split("View\n")[1].replace(/^  /gm, "").replace(/^Form\n/, "").replace(' label=hidden placeholder="Ask anything"', "").replace(/^  /gm, "")).replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>"))}</figure>
-<div class="live"><label for="message">${hero.liveLabel}</label>
-<div class="field"><textarea id="message" rows="1" placeholder="${hero.field}">${hero.draft}</textarea>
-<button type="button" aria-label="${hero.add}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" aria-label="${hero.send}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
-</div>
-</div>
-<section class="wrap split">
-<div><h2>${platforms.title}</h2><p>${platforms.text}</p></div>
-<figure class="devices">
-<div><div class="web"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
-<div><div class="phone"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
-<div><div class="term"><p>${platforms.field}<span>_</span></p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
-<figcaption>${platforms.note}</figcaption>
-</figure>
-</section>
+</div></div>
 <section class="wrap" id="examples">
-<div class="head"><h2>${examples.title}</h2><p>${examples.lead}</p></div>
-<div class="files"><h3>${files.title}</h3><p><code>.vl</code> ${files.vl}</p><p><code>.vsp</code> ${files.vsp}</p></div>
+<h2>${page.examples.title}</h2>
+<p class="note">${page.examples.note}</p>
 <div class="examples">
-${examples.items.map(([name, title, said, words]) => {
+${examples.map(([name, word], index) => {
     const { vl, vsp, width, height } = loadExample(name);
-    for (const word of words.flatMap((item) => item.split(/ (?=pin=|width=)/))) {
-      if (![vl, vsp].some((source) => source.includes(word))) throw new Error(`${name} does not contain ${word}`);
-    }
-    return `<article id="${name}">
-<a class="frame" href="/wireframes/${name}.svg"><img src="/wireframes/${name}.svg" alt="${examples.alt} ${title}" width="${width}" height="${height}" loading="lazy"></a>
-<h3>${title}</h3>
-<p>“${said}”</p>
-<p class="words">${examples.words} ${words.map((word) => `<code>${escape(word)}</code>`).join(" ")}</p>
-<details><summary>${examples.open}</summary><p><code>${name}.vl</code></p>${code(highlight(vl))}<p><code>${name}.vsp</code></p>${code(highlight(vsp))}</details>
-</article>`;
+    if (!`${vl}${vsp}`.includes(word)) throw new Error(`${name} does not contain ${word}`);
+    const title = page.examples.items[index];
+    const image = `<img src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
+    const marked = new RegExp(word.replace(/^\w+=?/, "(?:<[bu]>)?$&(?:</[bu]>)?"), "g");
+    const mark = (source) => highlight(source).replace(marked, `<mark>${word}</mark>`);
+    return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
+<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="drawing" tabindex="0" role="group" aria-label="${page.examples.alt} ${title}"><img src="/wireframes/${name}.svg" alt="" width="${width}" height="${height}" loading="lazy"></div><div class="pair"><div>${code(mark(vl), `${name}.vl`)}</div><div>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
   }).join("\n")}
 </div>
-<p class="more">${examples.more}</p>
+<p class="more">${page.examples.more}</p>
 </section>
-<section class="tint" id="why"><div class="wrap">
-<div class="head"><h2>${why.title}</h2><div>${why.text.map((text) => `<p>${text}</p>`).join("")}</div></div>
-<div class="scroll" tabindex="0" role="region" aria-label="${why.title}"><table>
-<thead><tr>${why.head.map((cell) => (cell ? `<th scope="col">${cell}</th>` : "<td></td>")).join("")}</tr></thead>
-<tbody>${why.rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("\n")}</tbody>
-</table></div>
-<p class="together">${why.together}</p>
-</div></section>
-<section class="wrap" id="how">
-<div class="head"><h2>${flow.title}</h2><p>${flow.lead}</p></div>
-<ol class="steps">${flow.steps.map(([title, text, command]) => `<li><h3>${title}</h3><p>${text}</p>${copyable(command)}</li>`).join("\n")}</ol>
-</section>
-<section class="install" id="install"><div class="wrap split">
-<div><h2>${install.title}</h2><p>${install.text}</p><p>${install.agent}</p></div>
-${copyable("npm install --global @viewspec/cli\nviewspec init screens/login --template form\nviewspec preview screens/login.vl")}
-</div></section>
-<section class="wrap" id="tools">
-<div class="head"><h2>${tools.title}</h2><p>${tools.lead}</p></div>
-<div class="split">
-<dl>${tools.editors.map(([name, href, text]) => `<div><dt><a href="${href}">${name}</a></dt><dd>${text}</dd></div>`).join("\n")}</dl>
-<div><p>${tools.mistakes}</p>${code(highlight(mistake).replace("<b>Buton</b>", '<b class="wrong">Buton</b>'))}${code(escape(`$ viewspec check login.vl\nlogin.vl:${line}:${column} ${rule} ${message}`))}</div>
+<section class="tint"><div class="wrap">
+<h2>${platforms.title}</h2>
+<div class="devices">
+<div><div class="web" aria-hidden="true"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
+<div><div class="phone" aria-hidden="true"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
+<div><div class="term" aria-hidden="true"><p>${platforms.field}_</p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
 </div>
+</div></section>
+<section class="wrap" id="why">
+<h2>${why.title}</h2>
+<dl class="why">${why.items.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>
+<p class="more">${why.together}</p>
 </section>
-<section class="wrap" id="parser">
-<div class="head"><h2>${parser.title}</h2><p>${parser.lead}</p></div>
-<div class="split">
-<dl>${parser.packages.map(([name, text]) => `<div><dt><a href="https://www.npmjs.com/package/${name}">${name}</a></dt><dd>${text}</dd></div>`).join("\n")}</dl>
-<div>${code(escape(parserSample))}<p>${parser.output}</p>${code(escape(parserOutput))}</div>
+<section class="band" id="install"><div class="wrap">
+<h2>${install.title}</h2>
+<div class="pair">
+<div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
+<div><h3>${install.human}</h3>${copyable("npm install --global @viewspec/cli")}</div>
 </div>
-<p class="more">${parser.grammar}</p>
+<p id="copy-status" role="status"></p>
+<p class="editors"><strong>${install.editors}</strong> <a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">VS Code</a> <a href="https://github.com/viewspec/viewspec.nvim">Neovim</a> <a href="${docs.zed}">Zed</a> <a href="${docs.editors}">${install.other}</a></p>
+</div></section>
+<section class="wrap split" id="parser">
+<div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
+<div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
 </section>
 <section class="tint" id="faq"><div class="wrap split">
 <h2>${faq.title}</h2>
-<div class="faq">${faq.items.map(([question, answer], index) => `<details${index < 4 ? " open" : ""}><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
-</div></section>
-<section class="contribute"><div class="wrap split">
-<div><h2>${contribute.title}</h2><p>${contribute.text}</p></div>
-<ul>${contribute.links.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join("")}</ul>
+<div class="faq">${faq.items.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
 </div></section>
 </main>
-<footer class="wrap"><p>${page.footer}</p><p><a href="${repo}">GitHub</a> <a href="https://www.npmjs.com/org/viewspec">npm</a> <a href="${repo}/blob/main/CHANGELOG.md">Changelog</a></p></footer>
+<footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
 <script>
+let timer;
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
-  await navigator.clipboard.writeText(button.dataset.copy);
-  button.textContent = ${JSON.stringify(page.copied)};
-  setTimeout(() => { button.textContent = ${JSON.stringify(page.copy)}; }, 2000);
+  const status = document.getElementById("copy-status");
+  clearTimeout(timer);
+  status.textContent = "";
+  const copied = await navigator.clipboard.writeText(button.dataset.copy).then(() => true, () => false);
+  if (!copied) getSelection().selectAllChildren(button.previousElementSibling.firstChild);
+  status.textContent = copied ? ${JSON.stringify(page.copied)} : ${JSON.stringify(page.copyFailed)};
+  if (copied) timer = setTimeout(() => { status.textContent = ""; }, 4000);
 });
+for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
+for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 {
   const area = document.getElementById("message");
   const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + "px"; };
@@ -255,5 +230,5 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 
 ## Questions
 
-${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}
+${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<[^>]+>/g, "")}`).join("\n\n")}
 `);

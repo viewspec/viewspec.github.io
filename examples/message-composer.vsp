@@ -8,13 +8,13 @@ form MessageForm @send
     type textarea
 
 when "Add files" is pressed
-  let the user choose files
+  do let the user choose files
 
 action send
   input
     message
   success
-    empty the message field
+    do empty the message field
   exception
     network
       message "Your message was not sent. Try again."

@@ -7,4 +7,4 @@ resource Payments
 show each item in Payments like the samples in "Payments"
 
 when "Payments" is scrolled to the end
-  load the next payments
+  do load the next payments
