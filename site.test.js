@@ -47,3 +47,7 @@ test("each example opens a full-size drawing and marks its words once", () => {
     for (const file of [`${name}.vl`, `${name}.vsp`]) assert.ok(dialog.includes(`<p><code>${file}</code></p>`), file);
   }
 });
+
+test("the answer about missing words starts the line with do", () => {
+  for (const { language, html } of pages) assert.ok(html.includes("<code>do</code>"), language);
+});
