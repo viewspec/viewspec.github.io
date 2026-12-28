@@ -66,8 +66,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; }
 .skip { color-scheme: light; position: absolute; inset-inline-start: -999px; background: var(--button); color: var(--on-button); padding: 12px 16px; z-index: 1; }
 .skip:focus { inset-inline-start: 8px; top: 8px; }
-.row, .editors, .bar nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-.row a, .editors a, .editors strong, .more a { display: inline-block; padding-block: 10px; }
+.row, .bar nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.row a, .more a { display: inline-block; padding-block: 10px; }
 .more { margin-top: 40px; }
 
 .top, .hero, .band { color-scheme: light; background: var(--accent); color: var(--on-accent); }
@@ -143,12 +143,23 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .band h3 { margin-bottom: 12px; }
 .copy { display: flex; background: var(--code-bg); border-radius: 12px; padding: 8px; }
 .copy pre { flex: 1; padding: 12px; }
-.copy code { white-space: pre-wrap; }
+.copy code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy button { flex: none; align-self: center; min-width: 72px; min-height: 44px; border: 0; border-radius: 4px; background: var(--code-button); color: var(--code-word); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
 .copy button:focus-visible { outline-color: var(--accent); outline-offset: -3px; }
-#copy-status { min-height: 1.7em; margin-top: 8px; }
-.editors { margin-top: 12px; }
-#examples h2, #parser h2, #faq h2 { margin-bottom: 16px; }
+.copy-status { min-height: 1.7em; margin-top: 8px; }
+.tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tabs button[aria-selected="true"] { border-color: var(--ink); font-weight: 700; }
+.panel h3 { margin-bottom: 12px; }
+.panel[role="tabpanel"] h3 { display: none; }
+.panel:not([hidden]) ~ .panel { margin-top: 48px; }
+.panel ol { max-width: 760px; padding-inline-start: 1.5em; }
+.panel li { padding-inline-start: 8px; margin-block: 0 24px; }
+.panel li::marker { font-weight: 700; }
+.panel .copy { margin-top: 12px; }
+kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: .9em; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#examples h2, #editors h2, #parser h2, #faq h2 { margin-bottom: 16px; }
 .note { margin-bottom: clamp(28px, 4vw, 48px); }
 #parser .row { margin-top: 12px; }
 
@@ -179,5 +190,5 @@ footer { padding-block: 28px; }
   .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .devices > div:nth-child(3) { grid-column: 1 / -1; }
 }
-@media (forced-colors: active) { .solid, .field, .field span, .copy button, dialog form button { border: 1px solid; } }
+@media (forced-colors: active) { .solid, .field, .field span, .copy button, dialog form button, kbd { border: 1px solid; } .tabs button[aria-selected="true"] { border-color: Highlight; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

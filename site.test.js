@@ -57,3 +57,15 @@ test("the answer about missing words starts the line with do", () => {
   for (const { language, html } of pages) assert.ok(html.includes("<code>do</code>"), language);
   assert.ok(readFileSync("dist/llms.txt", "utf8").includes("start a line with `do`"));
 });
+
+test("each editor has a tab and a panel with its steps", () => {
+  for (const { language, html } of pages) {
+    const { tabs } = content[language].guide;
+    assert.equal(html.match(/role="tab"/g).length, tabs.length);
+    for (const [index, { name, steps }] of tabs.entries()) {
+      assert.ok(html.includes(`aria-controls="panel-${index}">${name}</button>`), name);
+      const panel = html.split(`<div class="panel" id="panel-${index}">`)[1].split("</ol>")[0];
+      assert.equal(panel.match(/<li>/g).length, steps.length, name);
+    }
+  }
+});

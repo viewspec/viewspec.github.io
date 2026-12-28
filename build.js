@@ -53,7 +53,7 @@ const parserOutput = parseViewLayout('screen "Login"\n\nView\n  Buton "Continue"
 
 function render(language) {
   const page = content[language];
-  const { hero, platforms, why, install, parser, faq, docs } = page;
+  const { hero, platforms, why, install, guide, parser, faq, docs } = page;
   const url = site + page.path;
   const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
   const composerSource = highlight(loadExample("message-composer").vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
@@ -170,9 +170,17 @@ ${examples.map(([name, word], index) => {
 <div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
 <div><h3>${install.human}</h3>${copyable("npm install --global @viewspec/cli")}</div>
 </div>
-<p id="copy-status" role="status"></p>
-<p class="editors"><strong>${install.editors}</strong> <a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">VS Code</a> <a href="https://github.com/viewspec/viewspec.nvim">Neovim</a> <a href="${docs.zed}">Zed</a> <a href="${docs.editors}">${install.other}</a></p>
+<p class="copy-status" role="status"></p>
 </div></section>
+<section class="wrap" id="editors">
+<h2>${guide.title}</h2>
+<p class="note">${guide.lead}</p>
+<div class="tabs" role="tablist" aria-label="${guide.title}" hidden>${guide.tabs.map(({ name }, index) => `<button type="button" role="tab" id="tab-${index}" aria-controls="panel-${index}">${name}</button>`).join("")}</div>
+${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" id="panel-${index}"><h3>${name}</h3>
+<ol>${steps.map(([text, command]) => `<li><p>${text}</p>${command && copyable(command)}</li>`).join("")}</ol>
+<p><a href="${link}">${guide.more}${english}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
+<p class="copy-status" role="status"></p>
+</section>
 <section class="wrap split" id="parser">
 <div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
 <div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
@@ -186,14 +194,38 @@ ${examples.map(([name, word], index) => {
 <script>
 let timer;
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
-  const status = document.getElementById("copy-status");
+  const status = button.closest("section").querySelector(".copy-status");
   clearTimeout(timer);
-  status.textContent = "";
+  for (const other of document.querySelectorAll(".copy-status")) other.textContent = "";
   const copied = await navigator.clipboard.writeText(button.dataset.copy).then(() => true, () => false);
   if (!copied) getSelection().selectAllChildren(button.previousElementSibling.firstChild);
   status.textContent = copied ? ${JSON.stringify(page.copied)} : ${JSON.stringify(page.copyFailed)};
   if (copied) timer = setTimeout(() => { status.textContent = ""; }, 4000);
 });
+{
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  const select = (chosen) => tabs.forEach((tab) => {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    tab.ariaSelected = tab === chosen;
+    tab.tabIndex = tab === chosen ? 0 : -1;
+    panel.hidden = tab !== chosen;
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+  });
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (event) => {
+      const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];
+      if (next === undefined || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const chosen = tabs.at(next % tabs.length);
+      select(chosen);
+      chosen.focus();
+    });
+  });
+  select(tabs[0]);
+  tabs[0].parentElement.hidden = false;
+}
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
 {
   const area = document.getElementById("message");
