@@ -143,7 +143,7 @@ ${examples.map(([name, word], index) => {
     const marked = new RegExp(word.replace(/^\w+=?/, "(?:<[bu]>)?$&(?:</[bu]>)?"), "g");
     const mark = (source) => highlight(source).replace(marked, `<mark>${word}</mark>`);
     return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
-<dialog id="${name}" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="drawing" tabindex="0" role="group" aria-label="${page.examples.alt} ${title}"><img src="/wireframes/${name}.svg" alt="" width="${width}" height="${height}" loading="lazy"></div><div class="pair"><div>${code(mark(vl), `${name}.vl`)}</div><div>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
+<dialog id="${name}" closedby="any" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="drawing" tabindex="0" role="group" aria-label="${page.examples.alt} ${title}"><img src="/wireframes/${name}.svg" alt="" width="${width}" height="${height}" loading="lazy"></div><div class="pair"><div><p><code>${name}.vl</code></p>${code(mark(vl), `${name}.vl`)}</div><div><p><code>${name}.vsp</code></p>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
   }).join("\n")}
 </div>
 <p class="more">${page.examples.more}</p>
@@ -192,7 +192,6 @@ for (const button of document.querySelectorAll("[data-copy]")) button.addEventLi
   if (copied) timer = setTimeout(() => { status.textContent = ""; }, 4000);
 });
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
-for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 {
   const area = document.getElementById("message");
   const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + "px"; };
@@ -230,5 +229,5 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 
 ## Questions
 
-${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<[^>]+>/g, "")}`).join("\n\n")}
+${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<\/?code>/g, "`").replace(/<[^>]+>/g, "")}`).join("\n\n")}
 `);
