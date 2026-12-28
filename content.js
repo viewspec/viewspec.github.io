@@ -25,8 +25,8 @@ export const content = {
     skip: "Skip to content",
     nav: [["#examples", "Examples"], ["#install", "Install"], ["#editors", "Editors"], ["#faq", "FAQ"]],
     hero: {
-      title: "The UI that is hard to explain to an\u00a0AI, written down",
-      lead: "One grammar for what a screen shows and does, on every platform.",
+      title: "Layout and behavior that are hard to explain to an\u00a0AI, written down",
+      lead: "One grammar for every platform. Colors and styles stay with your project.",
       start: "Install",
       said: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines. Don’t let Send be pressed while the field is empty.”",
       try: "Type to try it",
@@ -95,7 +95,7 @@ export const content = {
       title: "FAQ",
       items: [
         ["Why not explain it to the AI in words?", "For a simple screen, do that. But what stays, grows, scrolls, or fails takes long sentences that are easy to misread. In ViewSpec, you write each one as a word or a line, then review it and use it again."],
-        ["We have Figma. Why ViewSpec?", "Figma shows how a screen looks. ViewSpec holds what a picture cannot show by itself: rules, states, data, and failures, as text next to your code."],
+        ["We have Figma. Why ViewSpec?", "Figma shows how a screen looks. ViewSpec holds what is hard to show in a picture alone: what stays in place or scrolls, rules, states, data, and failures, as text next to your code."],
         ["We have JSDoc. Why ViewSpec?", "JSDoc describes JavaScript and TypeScript code that already exists. ViewSpec describes the screen before the code, whether you build it in Swift, Kotlin, or Dart."],
         ["Does it generate code?", "No. You or your AI agent build the screen with your own framework. It is like Terraform for UI: declare, review, then build."],
         ["Do I have to learn the grammar?", "Not to start. Describe the screen to an agent that has the skill, or let your editor suggest the words."],
@@ -118,14 +118,14 @@ export const content = {
   ko: {
     path: "/ko/",
     name: "한국어",
-    title: "ViewSpec: AI에게 설명하기 어려운 UI를 텍스트로 적는 언어",
+    title: "ViewSpec: AI에게 설명하기 어려운 배치와 동작을 텍스트로 적는 언어",
     description:
       "ViewSpec은 플랫폼과 언어에 상관없이 화면의 명세와 동작을 하나의 문법으로 표현합니다. 코드처럼 검토하고, AI 에이전트에게 구현을 맡기세요.",
     skip: "본문으로 건너뛰기",
     nav: [["#examples", "예시"], ["#install", "설치"], ["#editors", "에디터"], ["#faq", "FAQ"]],
     hero: {
-      title: "AI에게 설명하기 어려운\u00a0UI, 직관적으로 적으세요",
-      lead: "플랫폼과 언어에 상관없이, 명세와 동작을 하나의 문법으로.",
+      title: "AI에게 설명하기 어려운 배치와\u00a0동작, 직관적으로 적으세요",
+      lead: "플랫폼과 언어에 상관없이 하나의 문법으로. 색과 스타일은 프로젝트가 정합니다.",
       start: "설치하기",
       said: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯\u00a0줄까지만 커지게. 입력창이 비어 있으면 전송은 못\u00a0누르게.”",
       try: "직접 입력해 보세요",
@@ -194,7 +194,7 @@ export const content = {
       title: "FAQ",
       items: [
         ["AI에게 그냥 말로 하면 안 되나요?", "간단한 화면은 말로도 충분합니다. 하지만 무엇이 고정되고, 커지고, 스크롤되고, 실패하는지 말로 하면 길고 모호해집니다. ViewSpec에서는 한 단어나 한 줄로 적어 검토하고, 다시 쓸 수 있습니다."],
-        ["Figma가 있는데 왜 필요한가요?", "Figma는 화면의 모양을 보여 줍니다. ViewSpec에는 규칙, 상태, 데이터, 실패처럼 그림만으로 보여 주기 어려운 것을 코드 옆에 텍스트로 적습니다."],
+        ["Figma가 있는데 왜 필요한가요?", "Figma는 화면의 모양을 보여 줍니다. ViewSpec에는 무엇이 고정되고 스크롤되는지, 규칙, 상태, 데이터, 실패처럼 그림만으로 보여 주기 어려운 것을 코드 옆에 텍스트로 적습니다."],
         ["JSDoc이 있는데 왜 필요한가요?", "JSDoc은 이미 있는 JavaScript와 TypeScript 코드를 설명합니다. ViewSpec은 코드보다 먼저 화면을 설명하고, Swift, Kotlin, Dart 중 무엇으로 만들어도 그대로 씁니다."],
         ["코드를 만들어 주나요?", "아니요. 구현은 사람이나 AI 에이전트가 프로젝트의 프레임워크로 합니다. UI를 위한 Terraform처럼 선언하고, 검토하고, 구현합니다."],
         ["문법을 배워야 하나요?", "시작할 때는 필요 없습니다. 스킬을 설치한 에이전트에게 화면을 설명하거나, 에디터가 제안하는 단어를 고르세요."],
