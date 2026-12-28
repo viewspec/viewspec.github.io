@@ -249,5 +249,5 @@ footer { padding-block: 28px; }
   .car i { bottom: 11px; left: 11px; width: 30px; height: 30px; line-height: 30px; font-size: 18px; } .car i:last-child { right: 11px; }
 }
 @media (prefers-reduced-transparency: reduce) { .top, .demo { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } .hero::before { display: none; } }
-@media (forced-colors: active) { .hero::before { display: none; } .solid, .field, .field span, .devices div:not(.term) i, .phone p, .watch p, .car p, .copy button, dialog form button, kbd { border: 1px solid; } .tabs button[aria-selected="true"] { border-color: Highlight; } }
+@media (forced-colors: active) { .hero::before { display: none; } .solid, .field, .field span, .devices div:not(.term) > i, .phone p, .watch p, .car p, .copy button, dialog form button, kbd { border: 1px solid; } .tabs button[aria-selected="true"] { border-color: Highlight; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
