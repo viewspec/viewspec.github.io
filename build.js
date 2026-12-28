@@ -17,13 +17,15 @@ cpSync("static", "dist", { recursive: true });
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const read = (file) => readFileSync(`examples/${file}`, "utf8");
 
+/** Each line is a block that keeps its own newline, so a wrapped row can hang under its indent and copying gives the source. */
 function highlight(source) {
-  return source.trimEnd().split("\n").map((line) => {
+  return source.trimEnd().split("\n").map((line, index, lines) => {
     const [, indent, word, rest] = line.match(/^(\s*)(\S*)(.*)$/);
     const marked = rest.replace(/("(?:\\"|[^"])*")|([a-z]+=)|([^"]+?(?=[a-z]+=|"|$))/g, (part, text, name) =>
       text ? `<i>${escape(text)}</i>` : name ? `<u>${name}</u>` : escape(part));
-    return `${indent}<b>${escape(word)}</b>${marked}`;
-  }).join("\n");
+    const end = index < lines.length - 1 ? "\n" : "";
+    return `<span class="line" style="--indent:${indent.length}">${indent}<b>${escape(word)}</b>${marked}${end}</span>`;
+  }).join("");
 }
 
 /** A named block can scroll sideways, so the keyboard must reach it. */

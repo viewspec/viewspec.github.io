@@ -63,6 +63,8 @@ code, pre { font-family: var(--mono); }
 code { font-size: 1em; overflow-wrap: anywhere; }
 pre { margin: 0; padding: 18px 20px; overflow-x: auto; background: var(--code-bg); color: var(--code-text); font-size: var(--text-small); line-height: 1.65; border-radius: 14px; outline: 1px solid var(--hairline); outline-offset: -1px; }
 pre code { font-size: inherit; overflow-wrap: normal; }
+.line { display: block; position: relative; white-space: pre-wrap; overflow-wrap: anywhere; padding-inline-start: calc((var(--indent) + 4) * 1ch); text-indent: calc((var(--indent) + 4) * -1ch); }
+.line::before { content: ""; position: absolute; inset-block: 1lh 0; inset-inline-start: calc((var(--indent) + 1) * 1ch); border-inline-start: 1px solid var(--code-name); }
 pre b { font-weight: 600; color: var(--code-word); }
 pre i { font-style: normal; color: var(--code-string); }
 pre u { text-decoration: none; color: var(--code-name); }

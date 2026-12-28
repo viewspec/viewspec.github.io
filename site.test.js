@@ -53,6 +53,20 @@ test("each example opens a full-size drawing and marks its words once", () => {
   }
 });
 
+test("copying an example's code gives the file's text", () => {
+  const unescape = (text) => text.replaceAll("&lt;", "<").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+  for (const { language, html } of pages) {
+    const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);
+    assert.equal(dialogs.length, examples.length);
+    for (const [index, dialog] of dialogs.entries()) {
+      const [name] = examples[index];
+      const texts = [...dialog.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, block]) => unescape(block.replace(/<[^>]+>/g, "")).trimEnd());
+      const files = [`${name}.vl`, `${name}.vsp`].map((file) => readFileSync(`examples/${file}`, "utf8").trimEnd());
+      assert.deepEqual(texts, files, `${language} ${name}`);
+    }
+  }
+});
+
 test("the answer about missing words starts the line with do", () => {
   for (const { language, html } of pages) assert.ok(html.includes("<code>do</code>"), language);
   assert.ok(readFileSync("dist/llms.txt", "utf8").includes("start a line with `do`"));
