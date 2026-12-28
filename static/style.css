@@ -75,7 +75,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .skip:focus-visible, .top :focus-visible, .hero :focus-visible, .band :focus-visible { outline-color: var(--on-accent); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; padding-block: 16px; }
 .bar a { text-decoration: none; padding-block: 10px; }
-.id { display: flex; align-items: center; gap: 12px; }
+.id { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .version { font-size: var(--text-small); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--text-subhead); }
 .hero { padding-block: clamp(24px, 5vw, 64px) clamp(40px, 6vw, 80px); }
