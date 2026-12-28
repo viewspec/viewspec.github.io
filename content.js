@@ -34,7 +34,7 @@ export const content = {
     },
     examples: {
       title: "A few words instead of a paragraph",
-      note: "Select an example to see its two files: <code>.vl</code> for what the screen shows, <code>.vsp</code> for what it does.",
+      note: "Select an example to see its two files: <code>.vl</code> for which elements go where and how, <code>.vsp</code> for behavior and function.",
       items: ["Follow new messages", "Keep the table header in place", "Scroll only the choices", "Show one photo at a time", "Match the field’s width", "Keep the letter in place", "Hide the header", "Drag by the handle", "Mark the section being read"],
       alt: "Wireframe:",
       close: "Close",
@@ -43,7 +43,7 @@ export const content = {
     platforms: { title: "Write once, build anywhere", items: ["Web", "Phone", "Terminal"], field: "Ask anything" },
     why: {
       title: "Figma, JSDoc, and ViewSpec",
-      items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What the screen shows and does"]],
+      items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What goes where, and how it behaves"]],
       together: "Use them together.",
     },
     install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it" },
@@ -133,7 +133,7 @@ export const content = {
     },
     examples: {
       title: "긴 설명 대신 몇 단어",
-      note: "예시를 선택하면 파일 두 개가 열립니다. <code>.vl</code>에는 화면이 보여 주는 것을, <code>.vsp</code>에는 화면이 하는 일을 적습니다.",
+      note: "예시를 선택하면 파일 두 개가 열립니다. <code>.vl</code>에는 어떤 요소를 어디에 어떻게 배치할지, <code>.vsp</code>에는 동작과 기능을 적습니다.",
       items: ["새 메시지 따라가기", "표 머리글 고정하기", "선택 항목만 스크롤하기", "사진 한 장씩 넘기기", "입력창과 너비 맞추기", "첫 글자 고정하기", "머리글 숨기기", "손잡이로 옮기기", "읽는 위치 표시하기"],
       alt: "와이어프레임:",
       close: "닫기",
@@ -142,7 +142,7 @@ export const content = {
     platforms: { title: "한 번 적고, 어디서나 구현", items: ["웹", "휴대폰", "터미널"], field: "무엇이든 물어보세요" },
     why: {
       title: "Figma, JSDoc, 그리고 ViewSpec",
-      items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "화면이 보여\u00a0주는\u00a0것과 하는\u00a0일"]],
+      items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "무엇을 어디에\u00a0두고, 어떻게\u00a0동작하는지"]],
       together: "함께 쓰세요.",
     },
     install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기" },

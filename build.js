@@ -260,8 +260,8 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 > ${content.en.description}
 
 - [Skill for writing and building](${raw}/skills/viewspec/SKILL.md): start here. Install it with \`npx skills add viewspec/viewspec\`.
-- [ViewLayout](${raw}/docs/viewlayout-spec.md): every word of \`.vl\`, which says what a screen shows
-- [ViewSpec](${raw}/docs/viewspec-spec.md): every word of \`.vsp\`, which says what a screen does
+- [ViewLayout](${raw}/docs/viewlayout-spec.md): every word of \`.vl\`, which says which elements go where and how
+- [ViewSpec](${raw}/docs/viewspec-spec.md): every word of \`.vsp\`, which says behavior and function
 - [Agent guide](${raw}/docs/agents/agent-guide.md): how to read both files
 - [Examples](${raw}/examples/patterns/README.md): ten patterns that are hard to explain
 

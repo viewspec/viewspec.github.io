@@ -72,6 +72,27 @@ test("the answer about missing words starts the line with do", () => {
   assert.ok(readFileSync("dist/llms.txt", "utf8").includes("start a line with `do`"));
 });
 
+test("the site says .vl places elements and .vsp holds behavior and function", () => {
+  const copy = {
+    en: {
+      note: "Select an example to see its two files: <code>.vl</code> for which elements go where and how, <code>.vsp</code> for behavior and function.",
+      cell: "What goes where, and how it behaves",
+    },
+    ko: {
+      note: "예시를 선택하면 파일 두 개가 열립니다. <code>.vl</code>에는 어떤 요소를 어디에 어떻게 배치할지, <code>.vsp</code>에는 동작과 기능을 적습니다.",
+      cell: "무엇을 어디에 두고, 어떻게 동작하는지",
+    },
+  };
+  for (const { language, html } of pages) {
+    const text = html.replaceAll("\u00a0", " ");
+    assert.ok(text.includes(copy[language].note), `${language} note`);
+    assert.ok(text.includes(`<dt>ViewSpec</dt><dd>${copy[language].cell}</dd>`), `${language} cell`);
+  }
+  const llms = readFileSync("dist/llms.txt", "utf8");
+  assert.ok(llms.includes("every word of `.vl`, which says which elements go where and how\n"), "llms .vl");
+  assert.ok(llms.includes("every word of `.vsp`, which says behavior and function\n"), "llms .vsp");
+});
+
 test("each editor has a tab and a panel with its steps", () => {
   for (const { language, html } of pages) {
     const { tabs } = content[language].guide;
