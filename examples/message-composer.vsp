@@ -5,7 +5,6 @@ uses "./message-composer.vl"
 form MessageForm @send
   field message
     label "Message"
-    type textarea
 
 when "Add files" is pressed
   do let the user choose files
