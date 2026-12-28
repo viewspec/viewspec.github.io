@@ -227,6 +227,7 @@ footer { padding-block: 28px; }
 @media (max-width: 600px) {
   .demo { padding: 14px; border-radius: 28px; }
   .demo pre { padding: 16px 12px; font-size: .78rem; }
+  dialog pre { padding-inline: 12px; }
   .examples .frame, .examples article:nth-child(-n + 2) .frame { height: 260px; }
   .frame img { --zoom: .8; }
   .frame img[src$="documentation.svg"] { --zoom: .786; }
