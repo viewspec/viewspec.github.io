@@ -23,7 +23,7 @@ export const content = {
     description:
       "ViewSpec describes what a screen shows and what it does in one plain-text grammar, for every platform and language. Review it like code, then let an AI agent build it.",
     skip: "Skip to content",
-    nav: [["#examples", "Examples"], ["#install", "Install"], ["#faq", "FAQ"]],
+    nav: [["#examples", "Examples"], ["#install", "Install"], ["#editors", "Editors"], ["#faq", "FAQ"]],
     hero: {
       title: "The UI that is hard to explain to an\u00a0AI, written down",
       lead: "One grammar for what a screen shows and does, on every platform.",
@@ -46,7 +46,50 @@ export const content = {
       items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What the screen shows and does"]],
       together: "Use them together.",
     },
-    install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it", editors: "Editors", other: "Other editors" },
+    install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it" },
+    guide: {
+      title: "Set up your editor",
+      lead: "Every editor gives the same completion, mistakes, fixes, and formatting.",
+      more: "Full guide",
+      tabs: [
+        {
+          name: "VS Code",
+          link: `${blob}/editors/vscode/README.md`,
+          steps: [
+            ['Install the extension from the <a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">Marketplace</a>, or from <a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a> for editors such as VSCodium. Nothing else is needed.', "code --install-extension viewspec.viewspec-vscode"],
+            ["Open an empty <code>.vl</code> file and choose a template from completion.", ""],
+            ["On a marked line, press <kbd>Ctrl</kbd> <kbd>.</kbd> (<kbd>Cmd</kbd> <kbd>.</kbd> on a Mac) to fix it.", ""],
+          ],
+        },
+        {
+          name: "Neovim",
+          link: `${blob}/editors/neovim/README.md`,
+          steps: [
+            ["Install the <code>viewspec</code> command. You need Neovim 0.11, Node.js 22, and a C compiler, or later versions.", "npm install --global @viewspec/cli"],
+            ["Add the plugin to lazy.nvim.", "{ 'viewspec/viewspec.nvim', lazy = false }"],
+            ["If you see colors but no completion, check the language server.", ":checkhealth vim.lsp"],
+          ],
+        },
+        {
+          name: "Zed",
+          link: `${blob}/editors/zed/README.md`,
+          steps: [
+            ["Install the <code>viewspec</code> command. You need Node.js 22 or later.", "npm install --global @viewspec/cli"],
+            ['The extension is not in the Zed registry yet. Install <a href="https://rustup.rs">Rust</a> and clone the repository.', "git clone https://github.com/viewspec/viewspec"],
+            ["In Zed, run <strong>zed: install dev extension</strong> and choose the folder <code>editors/zed</code>.", ""],
+          ],
+        },
+        {
+          name: "Other editors",
+          link: `${blob}/docs/editor-support.md#other-editors`,
+          steps: [
+            ["Install the <code>viewspec</code> command. You need Node.js 22 or later.", "npm install --global @viewspec/cli"],
+            ["Register the language server. It uses standard input and output.", "viewspec lsp"],
+            ["Use the language id <code>viewlayout</code> for <code>.vl</code> and <code>viewspec</code> for <code>.vsp</code>.", ""],
+          ],
+        },
+      ],
+    },
     parser: { title: "Build your own tools", lead: "The parser finds mistakes and suggests fixes.", grammar: "Grammar", packages: "npm packages" },
     faq: {
       title: "FAQ",
@@ -67,7 +110,7 @@ export const content = {
       [`${blob}/docs/community/security.md`, "Security"],
       [`${blob}/CHANGELOG.md`, "Changelog"],
     ],
-    docs: { editors: `${blob}/docs/editor-support.md#other-editors`, zed: `${blob}/editors/zed/README.md`, vl: `${blob}/docs/viewlayout-spec.md`, vsp: `${blob}/docs/viewspec-spec.md` },
+    docs: { vl: `${blob}/docs/viewlayout-spec.md`, vsp: `${blob}/docs/viewspec-spec.md` },
     copy: "Copy",
     copied: "Copied the command.",
     copyFailed: "Unable to copy. The command is selected, so copy it yourself.",
@@ -79,7 +122,7 @@ export const content = {
     description:
       "ViewSpec은 플랫폼과 언어에 상관없이 화면의 명세와 동작을 하나의 문법으로 표현합니다. 코드처럼 검토하고, AI 에이전트에게 구현을 맡기세요.",
     skip: "본문으로 건너뛰기",
-    nav: [["#examples", "예시"], ["#install", "설치"], ["#faq", "FAQ"]],
+    nav: [["#examples", "예시"], ["#install", "설치"], ["#editors", "에디터"], ["#faq", "FAQ"]],
     hero: {
       title: "AI에게 설명하기 어려운\u00a0UI, 직관적으로 적으세요",
       lead: "플랫폼과 언어에 상관없이, 명세와 동작을 하나의 문법으로.",
@@ -102,7 +145,50 @@ export const content = {
       items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "화면이 보여\u00a0주는\u00a0것과 하는\u00a0일"]],
       together: "함께 쓰세요.",
     },
-    install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기", editors: "에디터", other: "다른 에디터" },
+    install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기" },
+    guide: {
+      title: "에디터 연동하기",
+      lead: "어느 에디터에서든 자동완성, 오류 표시, 수정 제안, 포맷을 똑같이 쓸 수 있습니다.",
+      more: "전체 안내",
+      tabs: [
+        {
+          name: "VS Code",
+          link: `${blob}/editors/vscode/README.md`,
+          steps: [
+            ['<a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">Marketplace</a>에서 확장을 설치하세요. VSCodium 같은 에디터는 <a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a>에서 설치합니다. 다른 준비는 필요 없습니다.', "code --install-extension viewspec.viewspec-vscode"],
+            ["빈 <code>.vl</code> 파일을 열고 자동완성에서 템플릿을 고르세요.", ""],
+            ["오류가 표시된 줄에서 <kbd>Ctrl</kbd> <kbd>.</kbd>(Mac은 <kbd>Cmd</kbd> <kbd>.</kbd>)을 누르면 고칠 수 있습니다.", ""],
+          ],
+        },
+        {
+          name: "Neovim",
+          link: `${blob}/editors/neovim/README.md`,
+          steps: [
+            ["<code>viewspec</code> 명령을 설치하세요. Neovim 0.11 이상, Node.js 22 이상, C 컴파일러가 필요합니다.", "npm install --global @viewspec/cli"],
+            ["lazy.nvim에 플러그인을 추가하세요.", "{ 'viewspec/viewspec.nvim', lazy = false }"],
+            ["색은 보이는데 자동완성이 안 되면 언어 서버를 점검하세요.", ":checkhealth vim.lsp"],
+          ],
+        },
+        {
+          name: "Zed",
+          link: `${blob}/editors/zed/README.md`,
+          steps: [
+            ["<code>viewspec</code> 명령을 설치하세요. Node.js 22 이상이 필요합니다.", "npm install --global @viewspec/cli"],
+            ['아직 Zed 확장 목록에 없습니다. <a href="https://rustup.rs">Rust</a>를 설치하고 저장소를 복제하세요.', "git clone https://github.com/viewspec/viewspec"],
+            ["Zed에서 <strong>zed: install dev extension</strong>을 실행하고 <code>editors/zed</code> 폴더를 고르세요.", ""],
+          ],
+        },
+        {
+          name: "다른 에디터",
+          link: `${blob}/docs/ko/editor-support.md`,
+          steps: [
+            ["<code>viewspec</code> 명령을 설치하세요. Node.js 22 이상이 필요합니다.", "npm install --global @viewspec/cli"],
+            ["언어 서버를 등록하세요. 표준 입출력으로 통신합니다.", "viewspec lsp"],
+            ["언어 ID는 <code>.vl</code>에 <code>viewlayout</code>, <code>.vsp</code>에 <code>viewspec</code>을 씁니다.", ""],
+          ],
+        },
+      ],
+    },
     parser: { title: "나만의 도구 만들기", lead: "파서가 실수를 찾고 고치는 방법을 제안합니다.", grammar: "문법", packages: "npm 패키지" },
     faq: {
       title: "FAQ",
@@ -123,7 +209,7 @@ export const content = {
       [`${blob}/docs/ko/community/security.md`, "보안"],
       [`${blob}/CHANGELOG.md`, "변경 기록"],
     ],
-    docs: { editors: `${blob}/docs/ko/editor-support.md`, zed: `${blob}/docs/ko/editor-support.md`, vl: `${blob}/docs/ko/viewlayout-spec.md`, vsp: `${blob}/docs/ko/viewspec-spec.md` },
+    docs: { vl: `${blob}/docs/ko/viewlayout-spec.md`, vsp: `${blob}/docs/ko/viewspec-spec.md` },
     copy: "복사",
     copied: "명령을 복사했습니다.",
     copyFailed: "복사하지 못했습니다. 명령을 선택해 두었으니 직접 복사하세요.",
