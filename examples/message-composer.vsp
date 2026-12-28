@@ -6,6 +6,14 @@ form MessageForm @send
   field message
     label "Message"
 
+state
+  hasMessage: boolean
+
+disable "Send" when hasMessage is false
+
+when "Message" changes
+  update hasMessage "true when the message has text"
+
 when "Add files" is pressed
   do let the user choose files
 
@@ -14,6 +22,7 @@ action send
     message
   success
     do empty the message field
+    update hasMessage "false"
   exception
     network
       message "Your message was not sent. Try again."

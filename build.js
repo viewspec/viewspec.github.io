@@ -17,13 +17,15 @@ cpSync("static", "dist", { recursive: true });
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const read = (file) => readFileSync(`examples/${file}`, "utf8");
 
+/** Each line is a block that keeps its own newline, so a wrapped row can hang under its indent and copying gives the source. */
 function highlight(source) {
-  return source.trimEnd().split("\n").map((line) => {
+  return source.trimEnd().split("\n").map((line, index, lines) => {
     const [, indent, word, rest] = line.match(/^(\s*)(\S*)(.*)$/);
     const marked = rest.replace(/("(?:\\"|[^"])*")|([a-z]+=)|([^"]+?(?=[a-z]+=|"|$))/g, (part, text, name) =>
       text ? `<i>${escape(text)}</i>` : name ? `<u>${name}</u>` : escape(part));
-    return `${indent}<b>${escape(word)}</b>${marked}`;
-  }).join("\n");
+    const end = index < lines.length - 1 ? "\n" : "";
+    return `<span class="line" style="--indent:${indent.length}">${indent}<b>${escape(word)}</b>${marked}${end}</span>`;
+  }).join("");
 }
 
 /** A named block can scroll sideways, so the keyboard must reach it. */
@@ -56,9 +58,13 @@ function render(language) {
   const { hero, platforms, why, install, guide, parser, faq, docs } = page;
   const url = site + page.path;
   const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
-  const composerSource = highlight(loadExample("message-composer").vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
+  const composer = loadExample("message-composer");
+  const composerSource = highlight(composer.vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
     .replace(' label=hidden placeholder="Ask anything"', "").replaceAll(" label=hidden", ""))
     .replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>");
+  const behavior = composer.vsp.split("\n").find((line) => line.startsWith('disable "Send" '));
+  if (!behavior) throw new Error('message-composer.vsp does not disable "Send"');
+  const behaviorSource = highlight(behavior).replace("<b>disable</b>", "<mark>disable</mark>");
 
   const data = {
     "@context": "https://schema.org",
@@ -130,7 +136,7 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
 <div class="demo">
 <blockquote>${hero.said}</blockquote>
-${code(composerSource, "message-composer.vl")}
+<div class="source">${[["vl", composerSource], ["vsp", behaviorSource]].map(([type, source]) => `<div><p><code>message-composer.${type}</code></p>${code(source, `message-composer.${type}`)}</div>`).join("")}</div>
 <div class="live"><label for="message">${hero.try}</label><div class="field"><textarea id="message" rows="1">${hero.draft}</textarea>
 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div></div>
 </div>
@@ -139,11 +145,11 @@ ${code(composerSource, "message-composer.vl")}
 <h2>${page.examples.title}</h2>
 <p class="note">${page.examples.note}</p>
 <div class="examples">
-${examples.map(([name, word], index) => {
+${examples.map(([name, word, position], index) => {
     const { vl, vsp, width, height } = loadExample(name);
     if (!`${vl}${vsp}`.includes(word)) throw new Error(`${name} does not contain ${word}`);
     const title = page.examples.items[index];
-    const image = `<img src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
+    const image = `<img style="object-position: ${position}" src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
     const marked = new RegExp(word.replace(/^\w+=?/, "(?:<[bu]>)?$&(?:</[bu]>)?"), "g");
     const mark = (source) => highlight(source).replace(marked, `<mark>${word}</mark>`);
     return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
@@ -155,9 +161,10 @@ ${examples.map(([name, word], index) => {
 <section class="tint"><div class="wrap">
 <h2>${platforms.title}</h2>
 <div class="devices">
-<div><div class="web" aria-hidden="true"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
-<div><div class="phone" aria-hidden="true"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
-<div><div class="term" aria-hidden="true"><p>${platforms.field}_</p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
+${[["web", "<span></span>"], ["phone"], ["term"], ["desktop", "<span></span>"], ["watch", "<span></span>"], ["car"]].map(([kind, part = ""], index) => {
+    const [cursor, add, send] = kind === "term" ? ["_", "[+]", "[↑]"] : ["", "+", "↑"];
+    return `<div><div class="${kind}" aria-hidden="true">${part}<p>${platforms.field}${cursor}</p><i>${add}</i><i>${send}</i></div>${platforms.items[index]}</div>`;
+  }).join("\n")}
 </div>
 </div></section>
 <section class="wrap" id="why">
@@ -230,11 +237,17 @@ for (const button of document.querySelectorAll("[data-copy]")) button.addEventLi
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
 {
   const area = document.getElementById("message");
-  const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + "px"; };
-  area.addEventListener("input", grow);
-  addEventListener("resize", grow);
-  document.fonts.ready.then(grow);
-  grow();
+  const send = area.parentElement.querySelector("span:last-of-type");
+  const update = () => {
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+    send.classList.toggle("off", !area.value.trim());
+  };
+  area.addEventListener("input", update);
+  addEventListener("resize", update);
+  addEventListener("pageshow", update);
+  document.fonts.ready.then(update);
+  update();
 }
 </script>
 </body>
@@ -258,8 +271,8 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 > ${content.en.description}
 
 - [Skill for writing and building](${raw}/skills/viewspec/SKILL.md): start here. Install it with \`npx skills add viewspec/viewspec\`.
-- [ViewLayout](${raw}/docs/viewlayout-spec.md): every word of \`.vl\`, which says what a screen shows
-- [ViewSpec](${raw}/docs/viewspec-spec.md): every word of \`.vsp\`, which says what a screen does
+- [ViewLayout](${raw}/docs/viewlayout-spec.md): every word of \`.vl\`, which says which elements go where and how
+- [ViewSpec](${raw}/docs/viewspec-spec.md): every word of \`.vsp\`, which says behavior and function
 - [Agent guide](${raw}/docs/agents/agent-guide.md): how to read both files
 - [Examples](${raw}/examples/patterns/README.md): ten patterns that are hard to explain
 
