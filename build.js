@@ -107,7 +107,8 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViewSpec: pin=bottom-right">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ff8a3d">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,7 +165,7 @@ ${examples.map(([name, word], index) => {
 <dl class="why">${why.items.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>
 <p class="more">${why.together}</p>
 </section>
-<section class="band" id="install"><div class="wrap">
+<section class="tint" id="install"><div class="wrap">
 <h2>${install.title}</h2>
 <div class="pair">
 <div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
@@ -181,14 +182,14 @@ ${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" 
 <p><a href="${link}">${guide.more}${english}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
 <p class="copy-status" role="status"></p>
 </section>
-<section class="wrap split" id="parser">
+<section class="tint" id="parser"><div class="wrap split">
 <div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
 <div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
-</section>
-<section class="tint" id="faq"><div class="wrap split">
+</div></section>
+<section class="wrap split" id="faq">
 <h2>${faq.title}</h2>
 <div class="faq">${faq.items.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
-</div></section>
+</section>
 </main>
 <footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
 <script>
