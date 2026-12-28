@@ -43,5 +43,6 @@ test("each example opens a full-size drawing and marks its words once", () => {
     assert.ok(dialog.includes(`src="/wireframes/${name}.svg"`), name);
     assert.ok(dialog.includes(`<mark>${word}</mark>`), name);
     assert.ok(!dialog.includes("<mark><mark>"), name);
+    assert.ok(dialog.includes('closedby="any"'), name);
   }
 });
