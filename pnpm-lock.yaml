@@ -9,24 +9,24 @@ importers:
   .:
     dependencies:
       '@viewspec/core':
-        specifier: 2026.12.2
-        version: 2026.12.2
+        specifier: 0.1.1
+        version: 0.1.1
       '@viewspec/renderer-svg':
-        specifier: 2026.12.2
-        version: 2026.12.2
+        specifier: 0.1.1
+        version: 0.1.1
 
 packages:
 
-  '@viewspec/core@2026.12.2':
-    resolution: {integrity: sha512-9NHEOFyT5uXyfjChhwG8BBMNfvsqXVS93htbXbVTlUtZ5NGW0u5AQvHbNg/d9T75sDEHTCMW+lk1sADYutwm2g==}
+  '@viewspec/core@0.1.1':
+    resolution: {integrity: sha512-0ZR+XKQzW18DdLvqLWsuGNzeVnDBXD2xeMTaRNxN5P5dKD/X0Csszx2dhkLOFgy7Y6Sn7HEItNsarn7UE6pYZA==}
 
-  '@viewspec/renderer-svg@2026.12.2':
-    resolution: {integrity: sha512-v2bJ+HxjX0iZ3a409CMs6fdoL+2icarLBn66L3MF4gsUD8c2Ik7JbRLWwmY9X9cqmyBUUi1TcquQhZE7Dk6W8g==}
+  '@viewspec/renderer-svg@0.1.1':
+    resolution: {integrity: sha512-p/PP8Hd5uMbCJkxcHq2pgDQ5HAoGyeDkCdmLVMIsjh0yEzyF0Ula50Nh/zbtye9O205XarzQRObsz4BwYHluug==}
 
 snapshots:
 
-  '@viewspec/core@2026.12.2': {}
+  '@viewspec/core@0.1.1': {}
 
-  '@viewspec/renderer-svg@2026.12.2':
+  '@viewspec/renderer-svg@0.1.1':
     dependencies:
-      '@viewspec/core': 2026.12.2
+      '@viewspec/core': 0.1.1
