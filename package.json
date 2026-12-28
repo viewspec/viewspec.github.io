@@ -7,8 +7,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@viewspec/core": "2026.12.0",
-    "@viewspec/renderer-svg": "2026.12.0"
+    "@viewspec/core": "2026.12.2",
+    "@viewspec/renderer-svg": "2026.12.2"
   },
   "engines": {
     "node": ">=22"
