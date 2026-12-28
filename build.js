@@ -157,9 +157,10 @@ ${examples.map(([name, word, position], index) => {
 <section class="tint"><div class="wrap">
 <h2>${platforms.title}</h2>
 <div class="devices">
-<div><div class="web" aria-hidden="true"><span></span><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[0]}</div>
-<div><div class="phone" aria-hidden="true"><p>${platforms.field}</p><i>+</i><i>↑</i></div>${platforms.items[1]}</div>
-<div><div class="term" aria-hidden="true"><p>${platforms.field}_</p><i>[+]</i><i>[↑]</i></div>${platforms.items[2]}</div>
+${[["web", "<span></span>"], ["phone"], ["term"], ["desktop", "<span></span>"], ["watch", "<span></span>"], ["car"]].map(([kind, part = ""], index) => {
+    const [cursor, add, send] = kind === "term" ? ["_", "[+]", "[↑]"] : ["", "+", "↑"];
+    return `<div><div class="${kind}" aria-hidden="true">${part}<p>${platforms.field}${cursor}</p><i>${add}</i><i>${send}</i></div>${platforms.items[index]}</div>`;
+  }).join("\n")}
 </div>
 </div></section>
 <section class="wrap" id="why">

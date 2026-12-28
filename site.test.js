@@ -104,3 +104,15 @@ test("each editor has a tab and a panel with its steps", () => {
     }
   }
 });
+
+test("six platforms each draw the same message field and two buttons", () => {
+  const visible = {
+    en: "Ask anything + ↑ Web Ask anything + ↑ Phone Ask anything_ [+] [↑] Terminal Ask anything + ↑ Desktop Ask anything + ↑ Watch Ask anything + ↑ Car",
+    ko: "무엇이든 물어보세요 + ↑ 웹 무엇이든 물어보세요 + ↑ 휴대폰 무엇이든 물어보세요_ [+] [↑] 터미널 무엇이든 물어보세요 + ↑ 데스크톱 무엇이든 물어보세요 + ↑ 워치 무엇이든 물어보세요 + ↑ 자동차",
+  };
+  for (const { language, html } of pages) {
+    const section = html.split('<div class="devices">')[1].split("</section>")[0];
+    assert.equal(section.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), visible[language], language);
+    assert.equal(section.match(/<div [^>]*aria-hidden="true"/g)?.length, 6, language);
+  }
+});

@@ -40,7 +40,7 @@ export const content = {
       close: "Close",
       more: `<a href="${repo}/tree/main/examples">More examples</a>`,
     },
-    platforms: { title: "Write once, build anywhere", items: ["Web", "Phone", "Terminal"], field: "Ask anything" },
+    platforms: { title: "Write once, build anywhere", items: ["Web", "Phone", "Terminal", "Desktop", "Watch", "Car"], field: "Ask anything" },
     why: {
       title: "Figma, JSDoc, and ViewSpec",
       items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What goes where, and how it behaves"]],
@@ -139,7 +139,7 @@ export const content = {
       close: "닫기",
       more: `<a href="${repo}/tree/main/examples">예시 더 보기</a>`,
     },
-    platforms: { title: "한 번 적고, 어디서나 구현", items: ["웹", "휴대폰", "터미널"], field: "무엇이든 물어보세요" },
+    platforms: { title: "한 번 적고, 어디서나 구현", items: ["웹", "휴대폰", "터미널", "데스크톱", "워치", "자동차"], field: "무엇이든 물어보세요" },
     why: {
       title: "Figma, JSDoc, 그리고 ViewSpec",
       items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "무엇을 어디에\u00a0두고, 어떻게\u00a0동작하는지"]],
