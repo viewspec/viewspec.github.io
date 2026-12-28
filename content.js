@@ -49,12 +49,12 @@ export const content = {
     install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it" },
     guide: {
       title: "Set up your editor",
-      lead: "Every editor gives the same completion, mistakes, fixes, and formatting.",
+      lead: "Every editor gives the same completion, error checking, fixes, and formatting.",
       more: "Full guide",
       tabs: [
         {
           name: "VS Code",
-          link: `${blob}/editors/vscode/README.md`,
+          link: `${blob}/editors/vscode/README.md`, english: "",
           steps: [
             ['Install the extension from the <a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">Marketplace</a>, or from <a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a> for editors such as VSCodium. Nothing else is needed.', "code --install-extension viewspec.viewspec-vscode"],
             ["Open an empty <code>.vl</code> file and choose a template from completion.", ""],
@@ -63,16 +63,16 @@ export const content = {
         },
         {
           name: "Neovim",
-          link: `${blob}/editors/neovim/README.md`,
+          link: `${blob}/editors/neovim/README.md`, english: "",
           steps: [
-            ["Install the <code>viewspec</code> command. You need Neovim 0.11, Node.js 22, and a C compiler, or later versions.", "npm install --global @viewspec/cli"],
+            ["Install the <code>viewspec</code> command. You need Neovim 0.11 or later, Node.js 22 or later, and a C compiler.", "npm install --global @viewspec/cli"],
             ["Add the plugin to lazy.nvim.", "{ 'viewspec/viewspec.nvim', lazy = false }"],
             ["If you see colors but no completion, check the language server.", ":checkhealth vim.lsp"],
           ],
         },
         {
           name: "Zed",
-          link: `${blob}/editors/zed/README.md`,
+          link: `${blob}/editors/zed/README.md`, english: "",
           steps: [
             ["Install the <code>viewspec</code> command. You need Node.js 22 or later.", "npm install --global @viewspec/cli"],
             ['The extension is not in the Zed registry yet. Install <a href="https://rustup.rs">Rust</a> and clone the repository.', "git clone https://github.com/viewspec/viewspec"],
@@ -81,7 +81,7 @@ export const content = {
         },
         {
           name: "Other editors",
-          link: `${blob}/docs/editor-support.md#other-editors`,
+          link: `${blob}/docs/editor-support.md#other-editors`, english: "",
           steps: [
             ["Install the <code>viewspec</code> command. You need Node.js 22 or later.", "npm install --global @viewspec/cli"],
             ["Register the language server. It uses standard input and output.", "viewspec lsp"],
@@ -153,7 +153,7 @@ export const content = {
       tabs: [
         {
           name: "VS Code",
-          link: `${blob}/editors/vscode/README.md`,
+          link: `${blob}/editors/vscode/README.md`, english: " (영어)",
           steps: [
             ['<a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">Marketplace</a>에서 확장을 설치하세요. VSCodium 같은 에디터는 <a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a>에서 설치합니다. 다른 준비는 필요 없습니다.', "code --install-extension viewspec.viewspec-vscode"],
             ["빈 <code>.vl</code> 파일을 열고 자동완성에서 템플릿을 고르세요.", ""],
@@ -162,7 +162,7 @@ export const content = {
         },
         {
           name: "Neovim",
-          link: `${blob}/editors/neovim/README.md`,
+          link: `${blob}/editors/neovim/README.md`, english: " (영어)",
           steps: [
             ["<code>viewspec</code> 명령을 설치하세요. Neovim 0.11 이상, Node.js 22 이상, C 컴파일러가 필요합니다.", "npm install --global @viewspec/cli"],
             ["lazy.nvim에 플러그인을 추가하세요.", "{ 'viewspec/viewspec.nvim', lazy = false }"],
@@ -171,7 +171,7 @@ export const content = {
         },
         {
           name: "Zed",
-          link: `${blob}/editors/zed/README.md`,
+          link: `${blob}/editors/zed/README.md`, english: " (영어)",
           steps: [
             ["<code>viewspec</code> 명령을 설치하세요. Node.js 22 이상이 필요합니다.", "npm install --global @viewspec/cli"],
             ['아직 Zed 확장 목록에 없습니다. <a href="https://rustup.rs">Rust</a>를 설치하고 저장소를 복제하세요.', "git clone https://github.com/viewspec/viewspec"],
@@ -180,7 +180,7 @@ export const content = {
         },
         {
           name: "다른 에디터",
-          link: `${blob}/docs/ko/editor-support.md`,
+          link: `${blob}/docs/ko/editor-support.md#다른-에디터`, english: "",
           steps: [
             ["<code>viewspec</code> 명령을 설치하세요. Node.js 22 이상이 필요합니다.", "npm install --global @viewspec/cli"],
             ["언어 서버를 등록하세요. 표준 입출력으로 통신합니다.", "viewspec lsp"],

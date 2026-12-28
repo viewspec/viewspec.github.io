@@ -176,9 +176,9 @@ ${examples.map(([name, word], index) => {
 <h2>${guide.title}</h2>
 <p class="note">${guide.lead}</p>
 <div class="tabs" role="tablist" aria-label="${guide.title}" hidden>${guide.tabs.map(({ name }, index) => `<button type="button" role="tab" id="tab-${index}" aria-controls="panel-${index}">${name}</button>`).join("")}</div>
-${guide.tabs.map(({ name, link, steps }, index) => `<div class="panel" id="panel-${index}"><h3>${name}</h3>
+${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" id="panel-${index}"><h3>${name}</h3>
 <ol>${steps.map(([text, command]) => `<li><p>${text}</p>${command && copyable(command)}</li>`).join("")}</ol>
-<p><a href="${link}">${guide.more}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
+<p><a href="${link}">${guide.more}${english}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
 <p class="copy-status" role="status"></p>
 </section>
 <section class="wrap split" id="parser">
@@ -196,7 +196,7 @@ let timer;
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
   const status = button.closest("section").querySelector(".copy-status");
   clearTimeout(timer);
-  status.textContent = "";
+  for (const other of document.querySelectorAll(".copy-status")) other.textContent = "";
   const copied = await navigator.clipboard.writeText(button.dataset.copy).then(() => true, () => false);
   if (!copied) getSelection().selectAllChildren(button.previousElementSibling.firstChild);
   status.textContent = copied ? ${JSON.stringify(page.copied)} : ${JSON.stringify(page.copyFailed)};
@@ -216,7 +216,7 @@ for (const button of document.querySelectorAll("[data-copy]")) button.addEventLi
     tab.addEventListener("click", () => select(tab));
     tab.addEventListener("keydown", (event) => {
       const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];
-      if (next === undefined) return;
+      if (next === undefined || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       const chosen = tabs.at(next % tabs.length);
       select(chosen);
