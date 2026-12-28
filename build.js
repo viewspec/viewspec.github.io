@@ -5,6 +5,8 @@ import { content, examples } from "./content.js";
 
 const site = "https://viewspec.github.io";
 const repo = "https://github.com/viewspec/viewspec";
+/** The released version that checks the examples. */
+const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["@viewspec/core"];
 const languages = Object.keys(content);
 
 rmSync("dist", { recursive: true, force: true });
@@ -70,6 +72,7 @@ function render(language) {
         image: `${site}/og.png`,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "macOS, Linux, Windows",
+        softwareVersion: version,
         license: "https://opensource.org/license/mit",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         sameAs: [repo, "https://www.npmjs.com/package/@viewspec/cli"],
@@ -117,7 +120,7 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <body>
 <a class="skip" href="#main">${page.skip}</a>
 <header class="top"><div class="wrap bar">
-<a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a>
+<div class="id"><a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a><a class="version" href="${repo}/releases/tag/v${version}">v${version}</a></div>
 <nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a href="${repo}">GitHub</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
 </div></header>
 <main id="main">

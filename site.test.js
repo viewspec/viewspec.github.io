@@ -4,6 +4,8 @@ import { test } from "node:test";
 import "./build.js";
 import { content, examples } from "./content.js";
 
+const { version } = JSON.parse(readFileSync("node_modules/@viewspec/core/package.json", "utf8"));
+
 const pages = Object.entries(content).map(([language, { path, title, description }]) => ({
   language, path, title, description, html: readFileSync(`dist${path}index.html`, "utf8"),
 }));
@@ -22,6 +24,9 @@ for (const { language, path, title, description, html } of pages) {
     assert.ok(html.includes(`<link rel="canonical" href="https://viewspec.github.io${path}">`));
     for (const other of pages) assert.ok(html.includes(`hreflang="${other.language}" href="https://viewspec.github.io${other.path}"`));
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    const app = data["@graph"].find((item) => item["@type"] === "SoftwareApplication");
+    assert.equal(app.softwareVersion, version);
+    assert.ok(html.includes(`<a class="version" href="https://github.com/viewspec/viewspec/releases/tag/v${version}">v${version}</a>`));
     const faq = data["@graph"].find((item) => item["@type"] === "FAQPage");
     assert.equal(faq.mainEntity.length, content[language].faq.items.length);
   });
