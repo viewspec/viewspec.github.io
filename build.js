@@ -229,5 +229,5 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 
 ## Questions
 
-${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<[^>]+>/g, "")}`).join("\n\n")}
+${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<\/?code>/g, "`").replace(/<[^>]+>/g, "")}`).join("\n\n")}
 `);

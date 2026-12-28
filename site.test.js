@@ -50,4 +50,5 @@ test("each example opens a full-size drawing and marks its words once", () => {
 
 test("the answer about missing words starts the line with do", () => {
   for (const { language, html } of pages) assert.ok(html.includes("<code>do</code>"), language);
+  assert.ok(readFileSync("dist/llms.txt", "utf8").includes("start a line with `do`"));
 });
