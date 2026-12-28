@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import "./build.js";
 import { content, examples } from "./content.js";
 
@@ -12,6 +13,9 @@ const pages = Object.entries(content).map(([language, { path, title, description
 
 const shape = (value) =>
   Array.isArray(value) ? value.map(shape) : typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value;
+
+const codeTexts = (html) =>
+  [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, block]) => block.replace(/<[^>]+>/g, "").replaceAll("&lt;", "<").replaceAll("&quot;", '"').replaceAll("&amp;", "&").trimEnd());
 
 test("both languages have the same content structure", () => {
   assert.deepEqual(shape(content.ko), shape(content.en));
@@ -39,6 +43,24 @@ for (const { language, path, title, description, html } of pages) {
   });
 }
 
+test("the first screen says, shows, and names how Send behaves", () => {
+  const behavior = 'disable "Send" when hasMessage is false';
+  const said = {
+    en: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines. Don’t let Send be pressed while the field is empty.”",
+    ko: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯 줄까지만 커지게. 입력창이 비어 있으면 전송은 못 누르게.”",
+  };
+  const lines = (text) => text.split("\n").map((line) => line.trim());
+  assert.ok(lines(readFileSync("examples/message-composer.vsp", "utf8")).includes(behavior), "message-composer.vsp");
+  for (const { language, html } of pages) {
+    const end = html.indexOf('id="examples"');
+    assert.notEqual(end, -1, `${language} examples`);
+    const hero = html.slice(0, end).split('<div class="hero">')[1];
+    assert.ok(codeTexts(hero).flatMap(lines).includes(behavior), `${language} code`);
+    for (const file of ["message-composer.vl", "message-composer.vsp"]) assert.ok(hero.includes(`<code>${file}</code>`), `${language} ${file}`);
+    assert.ok(hero.replaceAll("\u00a0", " ").includes(`<blockquote>${said[language]}</blockquote>`), `${language} said`);
+  }
+});
+
 test("each example opens a full-size drawing and marks its words once", () => {
   const { html } = pages[0];
   const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);
@@ -53,14 +75,13 @@ test("each example opens a full-size drawing and marks its words once", () => {
   }
 });
 
-test("copying an example's code gives the file's text", () => {
-  const unescape = (text) => text.replaceAll("&lt;", "<").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+test("each example shows both files' exact text", () => {
   for (const { language, html } of pages) {
     const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);
     assert.equal(dialogs.length, examples.length);
     for (const [index, dialog] of dialogs.entries()) {
       const [name] = examples[index];
-      const texts = [...dialog.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, block]) => unescape(block.replace(/<[^>]+>/g, "")).trimEnd());
+      const texts = codeTexts(dialog);
       const files = [`${name}.vl`, `${name}.vsp`].map((file) => readFileSync(`examples/${file}`, "utf8").trimEnd());
       assert.deepEqual(texts, files, `${language} ${name}`);
     }
@@ -114,5 +135,23 @@ test("six platforms each draw the same message field and two buttons", () => {
     const section = html.split('<div class="devices">')[1].split("</section>")[0];
     assert.equal(section.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), visible[language], language);
     assert.equal(section.match(/<div [^>]*aria-hidden="true"/g)?.length, 6, language);
+  }
+});
+
+test("the live field dims Send only while it holds no text", () => {
+  for (const { language, html } of pages) {
+    const script = html.split("<script>")[1].split("</script>")[0];
+    const block = script.split(/^(?=\{$)/m).find((part) => part.includes('getElementById("message")')).split(/^\}$/m)[0] + "}";
+    const classes = new Set();
+    const toggle = (name, force = !classes.has(name)) => (force ? classes.add(name) : classes.delete(name));
+    const send = { classList: { toggle, add: (name) => toggle(name, true), remove: (name) => toggle(name, false) } };
+    const listeners = {};
+    const area = { value: "", style: {}, parentElement: { querySelector: (selector) => (selector === "span:last-of-type" ? send : null) }, addEventListener: (type, listener) => (listeners[type] = listener) };
+    runInNewContext(block, { document: { getElementById: () => area, fonts: { ready: Promise.resolve() } }, addEventListener: () => {} });
+    for (const [value, off] of [["", true], ["Hi", false], [" \n ", true], ["Hi", false], ["", true]]) {
+      area.value = value;
+      listeners.input();
+      assert.equal(classes.has("off"), off, `${language} ${JSON.stringify(value)}`);
+    }
   }
 });

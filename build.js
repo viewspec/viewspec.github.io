@@ -58,9 +58,13 @@ function render(language) {
   const { hero, platforms, why, install, guide, parser, faq, docs } = page;
   const url = site + page.path;
   const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
-  const composerSource = highlight(loadExample("message-composer").vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
+  const composer = loadExample("message-composer");
+  const composerSource = highlight(composer.vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
     .replace(' label=hidden placeholder="Ask anything"', "").replaceAll(" label=hidden", ""))
     .replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>");
+  const behavior = composer.vsp.split("\n").find((line) => line.startsWith('disable "Send" '));
+  if (!behavior) throw new Error('message-composer.vsp does not disable "Send"');
+  const behaviorSource = highlight(behavior).replace("<b>disable</b>", "<mark>disable</mark>");
 
   const data = {
     "@context": "https://schema.org",
@@ -132,7 +136,7 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
 <div class="demo">
 <blockquote>${hero.said}</blockquote>
-${code(composerSource, "message-composer.vl")}
+<div class="source">${[["vl", composerSource], ["vsp", behaviorSource]].map(([type, source]) => `<div><p><code>message-composer.${type}</code></p>${code(source, `message-composer.${type}`)}</div>`).join("")}</div>
 <div class="live"><label for="message">${hero.try}</label><div class="field"><textarea id="message" rows="1">${hero.draft}</textarea>
 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div></div>
 </div>
@@ -233,11 +237,17 @@ for (const button of document.querySelectorAll("[data-copy]")) button.addEventLi
 for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal());
 {
   const area = document.getElementById("message");
-  const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + "px"; };
-  area.addEventListener("input", grow);
-  addEventListener("resize", grow);
-  document.fonts.ready.then(grow);
-  grow();
+  const send = area.parentElement.querySelector("span:last-of-type");
+  const update = () => {
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+    send.classList.toggle("off", !area.value.trim());
+  };
+  area.addEventListener("input", update);
+  addEventListener("resize", update);
+  addEventListener("pageshow", update);
+  document.fonts.ready.then(update);
+  update();
 }
 </script>
 </body>
