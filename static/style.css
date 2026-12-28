@@ -47,7 +47,7 @@
   --text-small: .9375rem;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-block-start: 96px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-block-start: 6rem; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-body)/1.6 "IBM Plex Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; overflow-x: clip; }
 :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 body:lang(ko) { line-height: 1.7; }
@@ -156,7 +156,7 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .copy-status { min-height: 1.7em; margin-top: 8px; }
 .tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
 .tabs button { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: inherit; font: inherit; cursor: pointer; }
-.tabs button[aria-selected="true"] { border-color: var(--accent); font-weight: 700; }
+.tabs button[aria-selected="true"] { border-color: var(--link); font-weight: 700; }
 .panel h3 { margin-bottom: 12px; }
 .panel[role="tabpanel"] h3 { display: none; }
 .panel:not([hidden]) ~ .panel { margin-top: 48px; }
@@ -185,7 +185,7 @@ footer { padding-block: 28px; }
   .copy button:hover { background: var(--code-button-hover); }
   dialog form button:hover { background: var(--button-hover); }
 }
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   html { scroll-padding-block-start: 24px; }
   .top { position: static; }
   .split, .pair, .demo, .why { grid-template-columns: minmax(0, 1fr); }
@@ -201,6 +201,6 @@ footer { padding-block: 28px; }
   .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .devices > div:nth-child(3) { grid-column: 1 / -1; }
 }
-@media (prefers-reduced-transparency: reduce) { .top, .demo { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } .hero::before { display: none; } }
+@media (prefers-reduced-transparency: reduce) { .top, .demo { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } .hero::before { display: none; } }
 @media (forced-colors: active) { .hero::before { display: none; } .solid, .field, .field span, .copy button, dialog form button, kbd { border: 1px solid; } .tabs button[aria-selected="true"] { border-color: Highlight; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
