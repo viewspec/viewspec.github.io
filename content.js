@@ -1,17 +1,17 @@
 const repo = "https://github.com/viewspec/viewspec";
 const blob = `${repo}/blob/main`;
 
-/** Each example names a pair of files in `examples/` and the words in them that do the work. */
+/** Each example names a pair of files in `examples/`, the words in them that do the work, and the CSS `object-position` of the part of the drawing its card shows. */
 export const examples = [
-  ["chat", "follow=end"],
-  ["payments-table", "pin=top"],
-  ["filter-drawer", "Scroll vertical"],
-  ["carousel", "snap peek"],
-  ["country-search", "width=anchor"],
-  ["contacts", "pin=top"],
-  ["hiding-header", "is scrolled down"],
-  ["task-order", "is dragged"],
-  ["documentation", "comes into view"],
+  ["chat", "follow=end", "max(0px, 50%) 50%"],
+  ["payments-table", "pin=top", "max(0px, 50%) 50%"],
+  ["filter-drawer", "Scroll vertical", "40% 100%"],
+  ["carousel", "snap peek", "max(min(-295px, 100% + 120px), 100%) 50%"],
+  ["country-search", "width=anchor", "40% 75%"],
+  ["contacts", "pin=top", "40% 50%"],
+  ["hiding-header", "is scrolled down", "50% 50%"],
+  ["task-order", "is dragged", "35% 50%"],
+  ["documentation", "comes into view", "min(calc(100% + 190px), 50%) 50%"],
 ];
 
 /** The page in both languages. */

@@ -141,14 +141,14 @@ ${code(composerSource, "message-composer.vl")}
 <h2>${page.examples.title}</h2>
 <p class="note">${page.examples.note}</p>
 <div class="examples">
-${examples.map(([name, word], index) => {
+${examples.map(([name, word, position], index) => {
     const { vl, vsp, width, height } = loadExample(name);
     if (!`${vl}${vsp}`.includes(word)) throw new Error(`${name} does not contain ${word}`);
     const title = page.examples.items[index];
     const image = `<img src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
     const marked = new RegExp(word.replace(/^\w+=?/, "(?:<[bu]>)?$&(?:</[bu]>)?"), "g");
     const mark = (source) => highlight(source).replace(marked, `<mark>${word}</mark>`);
-    return `<article><div class="frame">${image}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
+    return `<article><div class="frame">${image.replace("<img", `<img style="object-position: ${position}"`)}</div><h3><button type="button" data-open="${name}">${title}</button></h3><code>${word}</code>
 <dialog id="${name}" closedby="any" aria-label="${title}"><form method="dialog"><strong>${title}</strong><button>${page.examples.close}</button></form><div class="drawing" tabindex="0" role="group" aria-label="${page.examples.alt} ${title}"><img src="/wireframes/${name}.svg" alt="" width="${width}" height="${height}" loading="lazy"></div><div class="pair"><div><p><code>${name}.vl</code></p>${code(mark(vl), `${name}.vl`)}</div><div><p><code>${name}.vsp</code></p>${code(mark(vsp), `${name}.vsp`)}</div></div></dialog></article>`;
   }).join("\n")}
 </div>
