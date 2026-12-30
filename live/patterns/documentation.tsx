@@ -105,6 +105,8 @@ export default function Documentation() {
                   const section = refs.current[name];
                   if (!column || !section) return;
                   column.scrollTo({ top: column.scrollTop + section.getBoundingClientRect().top - column.getBoundingClientRect().top });
+                  const row = column.parentElement;
+                  if (row) row.scrollLeft = Math.min(row.scrollLeft, row.scrollLeft + column.getBoundingClientRect().left - row.getBoundingClientRect().left);
                 }}
               >
                 {name}

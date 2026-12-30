@@ -75,6 +75,20 @@ test.describe("documentation", () => {
     expect(await page.evaluate(() => window.scrollY), "outer window.scrollY").toBe(before);
   });
 
+  for (const width of [320, 390]) {
+    test(`at ${width}px, pressing "Configure" from the far end of the row brings the article back into view`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      const row = await scrollerOf(list(page, "On this page"), "x");
+      const column = await scrollerOf(section(page, "Install"));
+      const hiddenLeft = async () => (await row.boundingBox()).x - (await column.boundingBox()).x;
+      await scrollTo(row, { scrollLeft: 1e9 });
+      expect(await hiddenLeft(), "article cut off on the left before the press").toBeGreaterThan(1);
+
+      await onThisPage(page, "Configure").click();
+      await expect.poll(hiddenLeft, { message: "article cut off on the left after the press" }).toBeLessThanOrEqual(1);
+    });
+  }
+
   for (const name of ["Getting started", "Settings"]) {
     test(`when "${name}" is pressed`, async ({ page }) => {
       await guide(page, name).click();

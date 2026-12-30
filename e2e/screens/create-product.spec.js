@@ -92,6 +92,19 @@ test.describe("create-product", () => {
     });
   }
 
+  test("clearing a field that held only \"-\" removes its not-a-number error", async ({ page }) => {
+    const quantity = field(page, "Inventory quantity");
+    for (const [other, value] of Object.entries(valid)) if (other !== "Inventory quantity") await field(page, other).fill(value);
+    await quantity.pressSequentially("-");
+    await page.getByRole("button", { name: "Save Product", exact: true }).click();
+    await expectRejected(page, quantity, "Inventory quantity must be a number.");
+
+    await quantity.press("Backspace");
+    expect(await quantity.evaluate((node) => node.validity.badInput), "the typed \"-\" is gone").toBe(false);
+    await expect(quantity).not.toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByText("Inventory quantity must be a number.", { exact: true })).toHaveCount(0);
+  });
+
   test('createProduct success transition "Product Detail"', async ({ page }) => {
     await submit(page);
     await expectBackFrom(page, "Product Detail", field(page, "SKU"));

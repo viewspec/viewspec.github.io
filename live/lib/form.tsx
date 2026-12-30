@@ -82,6 +82,7 @@ export function useForm<Name extends string>(fields: Record<Name, FieldSpec>, in
       type: type ?? (rules?.includes("email") ? "email" : "text"),
       value: values[name],
       onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(event.target.value),
+      onInput: () => setErrors((last) => ({ ...last, [name]: undefined })),
     };
     return { label, error, value: values[name], set, control, input };
   };
