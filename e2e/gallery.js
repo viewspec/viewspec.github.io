@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, readdirSync, readFileSync, symlinkSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
 /** The examples of `examples/` and `live/`, shared by `gallery.test.js` and `gallery.spec.js`. */
 
@@ -42,3 +44,13 @@ function exceptionNames(vsp) {
 
 /** An example has a page when its live screen exists. */
 export const withPage = examples.filter(({ id }) => existsSync(`live/${id}.tsx`));
+
+/** Copies the project to `copy`, applies `change` there, builds it, and returns its `dist/`. */
+export function buildCopy(copy, change = () => {}) {
+  const skipped = ["node_modules", "dist", "test-results", ".git"];
+  cpSync(".", copy, { recursive: true, filter: (source) => !skipped.includes(relative(".", source)) });
+  symlinkSync(resolve("node_modules"), join(copy, "node_modules"));
+  change(copy);
+  execFileSync(process.execPath, ["build.js"], { cwd: copy, stdio: ["ignore", "ignore", "pipe"] });
+  return join(copy, "dist");
+}

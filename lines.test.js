@@ -68,7 +68,24 @@ function testTitles() {
   return listed;
 }
 
-for (const group of ["screens", "patterns", "components", "cards"]) {
+/** shadcn/ui examples share one runner, which titles each `when` line `<group>/<name>: <line>`. */
+const shared = ["components", "cards"];
+
+for (const group of shared) {
+  if (!existsSync(`live/${group}`)) continue;
+  for (const file of readdirSync(`live/${group}`).filter((entry) => entry.endsWith(".tsx"))) {
+    const id = `${group}/${file.slice(0, -".tsx".length)}`;
+    test(`every when line of ${id}.vsp has a browser test`, () => {
+      const titles = testTitles().get("shadcn.spec.js") ?? [];
+      const missing = parseViewSpec(readFileSync(`examples/${id}.vsp`, "utf8")).nodes
+        .filter((node) => node.keyword === "when" && !titles.includes(`${id}: ${node.text}`))
+        .map((node) => node.text);
+      assert.deepEqual(missing, [], `e2e/shadcn.spec.js lacks a test titled "${id}: <line>" for these lines`);
+    });
+  }
+}
+
+for (const group of ["screens", "patterns"]) {
   if (!existsSync(`live/${group}`)) continue;
   for (const file of readdirSync(`live/${group}`).filter((entry) => entry.endsWith(".tsx"))) {
     const name = file.slice(0, -".tsx".length);

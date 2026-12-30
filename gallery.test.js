@@ -1,26 +1,17 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
 import { build as bundle } from "esbuild";
-import { examples, languages, repo, version, withPage } from "./e2e/gallery.js";
+import { buildCopy, examples, languages, repo, version, withPage } from "./e2e/gallery.js";
 
 const site = "https://viewspec.github.io";
 const work = mkdtempSync(join(tmpdir(), "gallery-test-"));
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
 /** Builds a copy of the project, so that no other test file's `dist/` is touched, and returns its `dist/`. */
-function build(name, change = () => {}) {
-  const copy = join(work, name);
-  const skipped = ["node_modules", "dist", "test-results", ".git"];
-  cpSync(".", copy, { recursive: true, filter: (source) => !skipped.includes(relative(".", source)) });
-  symlinkSync(resolve("node_modules"), join(copy, "node_modules"));
-  change(copy);
-  execFileSync(process.execPath, ["build.js"], { cwd: copy, stdio: ["ignore", "ignore", "pipe"] });
-  return join(copy, "dist");
-}
+const build = (name, change) => buildCopy(join(work, name), change);
 
 const dist = build("as-is");
 
@@ -65,12 +56,13 @@ function assertListed(root, pages, expectedSources) {
   }
 }
 
-test("the list holds all 101 examples: a page for each screen and pattern, a GitHub link for every other", () => {
+test("every one of the 101 examples is on the list and has a page", () => {
   assert.equal(examples.length, 101);
-  const ours = examples.filter(({ group }) => group === "screens" || group === "patterns");
-  assert.equal(ours.length, 20);
-  assert.deepEqual(withPage.map(({ id }) => id), ours.map(({ id }) => id), "live screens");
-  assertListed(dist, ours, examples.filter((example) => !ours.includes(example)));
+  const count = (group) => examples.filter((example) => example.group === group).length;
+  assert.equal(count("screens") + count("patterns"), 20);
+  assert.deepEqual([count("components"), count("cards")], [66, 15]);
+  assert.deepEqual(withPage.map(({ id }) => id), examples.map(({ id }) => id), "live screens");
+  assertListed(dist, examples, []);
 });
 
 test("each card shows its wireframe, title, and word", () => {
@@ -90,14 +82,15 @@ test("each card shows its wireframe, title, and word", () => {
 
 test("an example gets a page when its live screen is added and returns to the GitHub links when it is removed", () => {
   const added = examples.find(({ id }) => id === "components/accordion");
-  const removed = examples.find(({ id }) => id === "patterns/message-composer");
+  const removed = ["patterns/message-composer", "components/alert", "cards/account-access"]
+    .map((id) => examples.find((example) => example.id === id));
   const changed = build("changed", (copy) => {
     mkdirSync(join(copy, "live/components"), { recursive: true });
     writeFileSync(join(copy, `live/${added.id}.tsx`), 'export const word = "View";\nexport default function Screen() {\n  return <p>Accordion</p>;\n}\n');
-    rmSync(join(copy, `live/${removed.id}.tsx`), { force: true });
+    for (const { id } of removed) rmSync(join(copy, `live/${id}.tsx`), { force: true });
   });
-  const pages = examples.filter((example) => example === added || (withPage.includes(example) && example !== removed));
-  assertListed(changed, pages, [removed]);
+  const pages = examples.filter((example) => (example === added || withPage.includes(example)) && !removed.includes(example));
+  assertListed(changed, pages, removed);
 });
 
 test("each example page shows every file's exact text and copies the whole file", () => {
