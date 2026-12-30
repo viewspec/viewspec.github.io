@@ -46,7 +46,7 @@ export const content = {
       items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What goes where, and how it behaves"]],
       together: "Use them together.",
     },
-    install: { human: "Write it yourself", agent: "Let your AI agent write it" },
+    install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it" },
     guide: {
       title: "Set up your editor",
       lead: "Every editor gives the same completion, error checking, fixes, and formatting.",
@@ -145,7 +145,7 @@ export const content = {
       items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "무엇을 어디에\u00a0두고, 어떻게\u00a0동작하는지"]],
       together: "함께 쓰세요.",
     },
-    install: { human: "직접 적기", agent: "AI 에이전트에게 맡기기" },
+    install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기" },
     guide: {
       title: "에디터 연동하기",
       lead: "어느 에디터에서든 자동완성, 오류 표시, 수정 제안, 포맷을 똑같이 쓸 수 있습니다.",

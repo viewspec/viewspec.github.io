@@ -141,7 +141,7 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <div class="hero"><div class="wrap">
 <h1>${hero.title}</h1>
 <p class="lead">${hero.lead}</p>
-<section id="install">
+<section id="install" aria-label="${install.title}">
 <div class="pair">
 <div><h2>${install.agent}</h2>${copyable("npx skills add viewspec/viewspec")}</div>
 <div><h2>${install.human}</h2>${copyable("npm install --global @viewspec/cli")}</div>
