@@ -37,7 +37,7 @@
   --terminal-text: #f1f1f1;
   --terminal-line: #55555b;
   --device: light-dark(#111, #77777d);
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
   --text-display: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
   --text-heading: clamp(1.875rem, 1.2rem + 2.4vw, 3rem);
   --text-title: clamp(1.5rem, 1.2rem + 1vw, 2rem);
@@ -48,7 +48,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-block-start: 6rem; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-body)/1.6 "IBM Plex Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-body)/1.6 "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; overflow-x: clip; }
 :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 body:lang(ko) { line-height: 1.7; }
 h1, h2, h3, p, figure, blockquote, dl, dd, ol, ul { margin: 0; padding: 0; }

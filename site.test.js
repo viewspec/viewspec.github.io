@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import "./build.js";
@@ -154,4 +155,35 @@ test("the live field dims Send only while it holds no text", () => {
       assert.equal(classes.has("off"), off, `${language} ${JSON.stringify(value)}`);
     }
   }
+});
+
+test("both pages serve Pretendard themselves, as the dynamic subset with its license", () => {
+  for (const { language, html } of pages) {
+    const sheet = [...html.matchAll(/<link\b[^>]*\shref="(\/[^"]+\.css)"/g)]
+      .map(([, href]) => `dist${href}`)
+      .find((file) => existsSync(file) && /@font-face\s*\{[^}]*'Pretendard Variable'/.test(readFileSync(file, "utf8")));
+    assert.ok(sheet, `${language} links no 'Pretendard Variable' stylesheet`);
+    const css = readFileSync(sheet, "utf8");
+    for (const [face] of css.matchAll(/@font-face\s*\{[^}]*\}/g)) assert.match(face, /font-display:\s*swap\b/);
+    const files = [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(([, url]) => join(dirname(sheet), url));
+    assert.ok(files.length > 0, `${language} font urls`);
+    for (const file of files) {
+      assert.match(file, /^dist\/.*PretendardVariable\.subset\.\d+\.woff2$/);
+      assert.ok(existsSync(file), file);
+    }
+    const shipped = readdirSync("dist", { recursive: true }).filter((file) => /\.(woff2?|otf|ttf|eot)$/.test(file));
+    for (const file of shipped) assert.ok(files.includes(join("dist", file)), `${file} is not part of the dynamic subset`);
+    assert.match(readFileSync(join(dirname(sheet), "LICENSE.txt"), "utf8"), /SIL Open Font License/i);
+  }
+});
+
+test("Google Fonts serves only the code font, and the text is set in Pretendard", () => {
+  for (const { language, html } of pages) {
+    const requests = html.match(/https:\/\/fonts\.googleapis\.com\/css[^"]*/g) ?? [];
+    assert.ok(requests.some((url) => url.includes("IBM+Plex+Mono")), `${language} code font`);
+    for (const url of requests) assert.ok(!url.includes("IBM+Plex+Sans"), `${language} ${url}`);
+  }
+  const style = readFileSync("dist/style.css", "utf8");
+  assert.ok(style.includes('"Pretendard Variable"'), "style.css does not name Pretendard Variable");
+  assert.ok(!style.includes("IBM Plex Sans"), "style.css still names IBM Plex Sans");
 });

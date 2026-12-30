@@ -13,6 +13,11 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/ko", { recursive: true });
 mkdirSync("dist/wireframes");
 cpSync("static", "dist", { recursive: true });
+const font = "node_modules/pretendard/dist";
+const fontOut = "dist/fonts/pretendard";
+cpSync(`${font}/web/variable/pretendardvariable-dynamic-subset.css`, `${fontOut}/pretendardvariable-dynamic-subset.css`);
+cpSync(`${font}/web/variable/woff2-dynamic-subset`, `${fontOut}/woff2-dynamic-subset`, { recursive: true });
+cpSync(`${font}/LICENSE.txt`, `${fontOut}/LICENSE.txt`);
 
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const read = (file) => readFileSync(`examples/${file}`, "utf8");
@@ -119,8 +124,9 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
 </head>
