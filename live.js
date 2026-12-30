@@ -2,13 +2,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseViewLayout } from "@viewspec/core";
 import { build } from "esbuild";
+import { groups } from "./groups.js";
 import { escape } from "./page.js";
 
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
 
 /** Every `live/<group>/<name>.tsx`, as `<group>/<name>`. */
 export const screens = () =>
-  ["screens", "patterns", "components", "cards"]
+  groups
     .filter((group) => existsSync(`live/${group}`))
     .flatMap((group) => readdirSync(`live/${group}`)
       .filter((file) => file.endsWith(".tsx"))

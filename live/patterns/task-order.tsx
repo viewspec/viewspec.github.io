@@ -12,19 +12,17 @@ const samples = [
 ];
 
 export default function TaskOrder() {
-  const [tasks, setTasks] = useState(samples);
-  const [moved, setMoved] = useState("");
+  const [{ tasks, moved }, setOrder] = useState({ tasks: samples, moved: "" });
   const list = useRef<HTMLUListElement>(null);
   const hint = useId();
 
   const move = (title: string, to: number) => {
-    setTasks((last) => {
-      const task = last.find((entry) => entry.title === title);
-      const next = last.filter((entry) => entry !== task);
-      if (!task || to < 0 || to > next.length || last[to] === task) return last;
+    setOrder((last) => {
+      const task = last.tasks.find((entry) => entry.title === title);
+      const next = last.tasks.filter((entry) => entry !== task);
+      if (!task || to < 0 || to > next.length || last.tasks[to] === task) return last;
       next.splice(to, 0, task);
-      setMoved(`${title} moved to position ${to + 1} of ${next.length}.`);
-      return next;
+      return { tasks: next, moved: `${title} moved to position ${to + 1} of ${next.length}.` };
     });
   };
 

@@ -3,13 +3,13 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { upstream } from "../groups.js";
 
 const { values } = parseArgs({
   options: { check: { type: "boolean" }, dir: { type: "string", default: "examples" }, from: { type: "string" } },
 });
 
-/** Upstream folders under examples/ with their own group; every other folder is a screen. */
-const groups = { "patterns": "patterns", "shadcn/components": "components", "shadcn/home": "cards" };
+const groupOf = Object.fromEntries(Object.entries(upstream).filter(([, folder]) => folder).map(([group, folder]) => [folder, group]));
 
 /** The tag's examples as a map from `<group>/<file name>` to contents. */
 async function load() {
@@ -29,7 +29,7 @@ async function load() {
     const files = new Map();
     for (const path of readdirSync(source, { recursive: true })) {
       if (!/\.(vl|vsp)$/.test(path)) continue;
-      const target = `${groups[dirname(path)] ?? "screens"}/${basename(path)}`;
+      const target = `${groupOf[dirname(path)] ?? "screens"}/${basename(path)}`;
       if (files.has(target)) throw new Error(`two examples are named ${target}`);
       files.set(target, readFileSync(join(source, path)));
     }

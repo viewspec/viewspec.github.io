@@ -40,8 +40,8 @@ function firstError(name: string, fields: Record<string, FieldSpec>, values: Rec
     } else if (kind === "email") {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Enter a valid email address.";
     } else if (kind === "regex") {
-      const pattern = argument.slice(1, -1) as keyof typeof needs;
-      if (!new RegExp(pattern).test(value)) return `${label} needs ${needs[pattern]}.`;
+      const need = Object.entries(needs).find(([pattern]) => rule === `regex "${pattern}"`);
+      if (need && !new RegExp(need[0]).test(value)) return `${label} needs ${need[1]}.`;
     } else {
       const size = type === "number" ? Number(value) : value.length;
       const unit = type === "number" ? "" : " characters";

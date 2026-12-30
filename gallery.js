@@ -1,12 +1,9 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseViewLayout } from "@viewspec/core";
 import { content, examples as firstPage } from "./content.js";
+import { groups, upstream } from "./groups.js";
 import { screens } from "./live.js";
 import { code, escape, footer, head, header, highlight, languages, loadExample, repo, version } from "./page.js";
-
-const groups = ["screens", "patterns", "components", "cards"];
-/** The tag's folder of each group. The copy drops the folders of the screens, so they link to all examples. */
-const upstream = { patterns: "patterns", components: "shadcn/components", cards: "shadcn/home" };
 
 const quoted = (nodes, keyword) => nodes.find((node) => node.keyword === keyword)?.tokens[0].quoted ?? "";
 const exceptionNames = (nodes) => nodes.flatMap((node) =>
@@ -19,7 +16,7 @@ function read(group, name, live) {
   const { nodes } = parseViewLayout(vl);
   const example = { id, group, title: quoted(nodes, "screen"), summary: quoted(nodes, "summary") };
   if (!live) {
-    const source = group in upstream
+    const source = upstream[group]
       ? `${repo}/blob/v${version}/examples/${upstream[group]}/${name}.vsp`
       : `${repo}/tree/v${version}/examples`;
     return { ...example, source };

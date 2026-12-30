@@ -6,6 +6,7 @@ The website of [ViewSpec](https://github.com/viewspec/viewspec), in English and 
 - `examples/`: the files behind the examples, copied from the main repository's release tag (`v<@viewspec/core version>`) by `node scripts/copy-examples.js`; `--check` compares them with the tag
 - `build.js`: checks the examples, draws the wireframes, and writes the pages to `dist/`
 - `gallery.js`: the list at `/examples/` and one page per example
+- `groups.js`: the groups of examples and their folders in the release tag
 - `page.js`: what every page shares (head, header, footer, code highlighting)
 - `live.js`: bundles the live screens to `dist/live/`
 - `live/`: the live screens (`<group>/<name>.tsx`), their runtime (`lib/`), and the components (`ui/`)
