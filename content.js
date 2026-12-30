@@ -24,10 +24,10 @@ export const content = {
       "ViewSpec describes what a screen shows and what it does in one plain-text grammar, for every platform and language. Review it like code, then let an AI agent build it.",
     skip: "Skip to content",
     nav: [["#examples", "Examples"], ["#install", "Install"], ["#editors", "Editors"], ["#faq", "FAQ"]],
+    star: "Star on GitHub",
     hero: {
       title: "Layout and behavior that are hard to explain to an\u00a0AI, written down",
       lead: "One grammar for every platform. Colors and styles stay with your project.",
-      start: "Install",
       said: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines. Don’t let Send be pressed while the field is empty.”",
       try: "Type to try it",
       draft: "Add lines here.\nThe field stops at six.",
@@ -46,7 +46,7 @@ export const content = {
       items: [["Figma", "How it looks"], ["JSDoc", "How the code works"], ["ViewSpec", "What goes where, and how it behaves"]],
       together: "Use them together.",
     },
-    install: { title: "Install", human: "Write it yourself", agent: "Let your AI agent write it" },
+    install: { human: "Write it yourself", agent: "Let your AI agent write it" },
     guide: {
       title: "Set up your editor",
       lead: "Every editor gives the same completion, error checking, fixes, and formatting.",
@@ -123,10 +123,10 @@ export const content = {
       "ViewSpec은 플랫폼과 언어에 상관없이 화면의 명세와 동작을 하나의 문법으로 표현합니다. 코드처럼 검토하고, AI 에이전트에게 구현을 맡기세요.",
     skip: "본문으로 건너뛰기",
     nav: [["#examples", "예시"], ["#install", "설치"], ["#editors", "에디터"], ["#faq", "FAQ"]],
+    star: "GitHub에 Star",
     hero: {
       title: "AI에게 설명하기 어려운 배치와\u00a0동작, 직관적으로 적으세요",
       lead: "플랫폼과 언어에 상관없이 하나의 문법으로. 색과 스타일은 프로젝트가 정합니다.",
-      start: "설치하기",
       said: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯\u00a0줄까지만 커지게. 입력창이 비어 있으면 전송은 못\u00a0누르게.”",
       try: "직접 입력해 보세요",
       draft: "줄을 추가해 보세요.\n여섯 줄에서 멈춥니다.",
@@ -145,7 +145,7 @@ export const content = {
       items: [["Figma", "어떻게 보이는지"], ["JSDoc", "코드가 어떻게 동작하는지"], ["ViewSpec", "무엇을 어디에\u00a0두고, 어떻게\u00a0동작하는지"]],
       together: "함께 쓰세요.",
     },
-    install: { title: "설치", human: "직접 적기", agent: "AI 에이전트에게 맡기기" },
+    install: { human: "직접 적기", agent: "AI 에이전트에게 맡기기" },
     guide: {
       title: "에디터 연동하기",
       lead: "어느 에디터에서든 자동완성, 오류 표시, 수정 제안, 포맷을 똑같이 쓸 수 있습니다.",

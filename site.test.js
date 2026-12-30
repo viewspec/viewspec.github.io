@@ -44,7 +44,7 @@ for (const { language, path, title, description, html } of pages) {
   });
 }
 
-test("the first screen says, shows, and names how Send behaves", () => {
+test("the hero says, shows, and names how Send behaves", () => {
   const behavior = 'disable "Send" when hasMessage is false';
   const said = {
     en: "“Keep Send at the bottom right, inside the field. Let the field grow, but only to six lines. Don’t let Send be pressed while the field is empty.”",
@@ -59,6 +59,76 @@ test("the first screen says, shows, and names how Send behaves", () => {
     assert.ok(codeTexts(hero).flatMap(lines).includes(behavior), `${language} code`);
     for (const file of ["message-composer.vl", "message-composer.vsp"]) assert.ok(hero.includes(`<code>${file}</code>`), `${language} ${file}`);
     assert.ok(hero.replaceAll("\u00a0", " ").includes(`<blockquote>${said[language]}</blockquote>`), `${language} said`);
+  }
+});
+
+/** The whole element that carries the id, whatever its tag name. */
+const elementById = (html, id) => {
+  const open = html.match(new RegExp(`<([a-z][\\w-]*)\\b[^>]*\\sid="${id}"[^>]*>`));
+  let depth = 0;
+  for (const tag of html.slice(open.index).matchAll(new RegExp(`<(/?)${open[1]}\\b[^>]*>`, "g"))) {
+    depth += tag[1] ? -1 : 1;
+    if (depth === 0) return html.slice(open.index, open.index + tag.index + tag[0].length);
+  }
+  assert.fail(`#${id} is not closed`);
+};
+
+test("both pages offer the two install commands in the hero, between the lead and the demo", () => {
+  const commands = ["npx skills add viewspec/viewspec", "npm install --global @viewspec/cli"];
+  for (const { language, html } of pages) {
+    assert.equal(html.match(/\sid="install"/g)?.length, 1, `${language} #install count`);
+    const start = html.indexOf('<div class="hero">');
+    const hero = html.slice(start, html.indexOf('id="examples"'));
+    const heading = hero.indexOf("</h1>");
+    const lead = hero.indexOf(content[language].hero.lead);
+    const install = hero.search(/<[a-z][^>]*\sid="install"/);
+    const demo = hero.indexOf('<div class="demo">');
+    assert.ok(heading !== -1 && heading < lead && lead < install && install < demo, `${language} order: h1 ${heading}, lead ${lead}, #install ${install}, demo ${demo}`);
+    const block = elementById(hero, "install");
+    assert.ok(install + block.length <= demo, `${language} #install holds the demo`);
+    assert.deepEqual([...block.matchAll(/<button\b[^>]*\sdata-copy="([^"]*)"/g)].map(([, command]) => command), commands, `${language} copy buttons`);
+    const statuses = (block.match(/<[a-z][^>]*>/g) ?? []).filter((tag) => /\sclass="copy-status"/.test(tag) && /\srole="status"/.test(tag));
+    assert.equal(statuses.length, 1, `${language} copy status`);
+    assert.ok(!hero.includes('href="#install"'), `${language} hero still links to #install`);
+    assert.equal(html.split(`data-copy="${commands[0]}"`).length - 1, 1, `${language} ${commands[0]} is offered twice`);
+    assert.ok(!html.includes(`<h2>${language === "en" ? "Install" : "설치"}</h2>`), `${language} Install section remains`);
+    assert.ok(html.split("<nav>")[1].split("</nav>")[0].includes('href="#install"'), `${language} header link`);
+  }
+});
+
+/** Each link's href and accessible name, taken from its aria-label or else its text outside decorative svg. */
+const links = (html) =>
+  [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attributes, inner]) => ({
+    href: attributes.match(/\shref="([^"]*)"/)?.[1],
+    name: (attributes.match(/\saria-label="([^"]*)"/)?.[1] ?? inner.replace(/<svg\b[^>]*aria-hidden="true"[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim(),
+  }));
+
+test("both pages link to GitHub with a star button and to the packages with badges under the commands", () => {
+  const badges = [
+    "https://www.npmjs.com/package/@viewspec/cli",
+    "https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode",
+    "https://open-vsx.org/extension/viewspec/viewspec-vscode",
+  ];
+  for (const { language, html } of pages) {
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
+    const stars = links(header).filter(({ href }) => href === "https://github.com/viewspec/viewspec");
+    assert.equal(stars.length, 1, `${language} header repository links`);
+    assert.match(stars[0].name, /GitHub/, `${language} star name`);
+    assert.match(stars[0].name, /Star/, `${language} star name`);
+    assert.doesNotMatch(stars[0].name, /\d/, `${language} star count`);
+    for (const [svg] of header.matchAll(/<svg\b[^>]*>/g)) assert.match(svg, /aria-hidden="true"/, `${language} svg`);
+
+    const block = elementById(html, "install");
+    const list = block.match(/<(ul|ol)\b[^>]*\sclass="badges"[^>]*>[\s\S]*?<\/\1>/);
+    assert.ok(list, `${language} #install has no badges list`);
+    assert.ok(list.index > block.lastIndexOf("data-copy="), `${language} badges come before the commands`);
+    const [npm, ...extensions] = links(list[0]);
+    assert.deepEqual([npm, ...extensions].map((badge) => badge?.href), badges, `${language} badge links`);
+    assert.ok(npm.name.includes("npm") && npm.name.includes(`v${version}`), `${language} npm badge: ${npm.name}`);
+    assert.deepEqual(extensions.map(({ name }) => name), ["VS Code", "Open VSX"], `${language} extension badges`);
+
+    assert.doesNotMatch(html, /<img\b[^>]*\ssrc="(https?:)?\/\//, `${language} external image`);
+    assert.ok(!html.includes("shields.io"), `${language} shields.io`);
   }
 });
 

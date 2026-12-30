@@ -85,14 +85,15 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .bar a { text-decoration: none; padding-block: 10px; }
 .id { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .version { font-size: var(--text-small); }
+.bar .solid { display: inline-flex; align-self: center; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+.solid svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--text-subhead); }
 .hero { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(var(--tint), var(--bg)); padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 112px); }
 .hero::before { content: ""; position: absolute; z-index: -1; inset: auto 0 8%; height: 60%; background: radial-gradient(40% 50% at 74% 55%, var(--glow), transparent), radial-gradient(45% 60% at 30% 60%, var(--glow-soft), transparent); filter: blur(48px); }
 h1 { max-width: 15em; }
-.lead p, .demo blockquote, .why dd, #parser p { text-wrap: balance; }
-.lead { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; margin-top: 24px; font-size: var(--text-lead); }
-.solid { background: var(--accent); color: var(--on-accent); padding: 12px 28px; border-radius: 12px; font-size: var(--text-body); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: clamp(36px, 5vw, 64px); padding: clamp(16px, 2.5vw, 32px); align-items: end; border: 1px solid var(--hairline); border-radius: 32px; background: var(--glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: var(--shadow-raised); }
+.lead, .demo blockquote, .why dd, #parser p { text-wrap: balance; }
+.lead { margin-top: 24px; font-size: var(--text-lead); }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: clamp(32px, 5vw, 56px); padding: clamp(16px, 2.5vw, 32px); align-items: end; border: 1px solid var(--hairline); border-radius: 32px; background: var(--glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: var(--shadow-raised); }
 .demo blockquote { grid-column: 1 / -1; font-size: var(--text-lead); line-height: 1.45; }
 .source { display: grid; gap: 12px; }
 .source p { font-size: var(--text-small); margin-bottom: 4px; }
@@ -172,13 +173,17 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .why dt { font-weight: 700; }
 .why dd { margin-top: 8px; font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
 
-#install h3 { margin-bottom: 12px; }
+#install { padding-block: 0; margin-top: 32px; }
+#install h2 { font-size: var(--text-body); margin-bottom: 8px; }
 .copy { display: flex; background: var(--code-bg); border: 1px solid var(--hairline); border-radius: 16px; padding: 7px; box-shadow: var(--shadow); }
 .copy pre { flex: 1; padding: 12px; outline: 0; }
 .copy code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy button { flex: none; align-self: center; min-width: 72px; min-height: 44px; border: 0; border-radius: 9px; background: var(--code-button); color: var(--code-word); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
 .copy button:focus-visible { outline-offset: -3px; }
 .copy-status { min-height: 1.7em; margin-top: 8px; }
+.badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; list-style: none; }
+.badges a { display: inline-flex; align-items: center; gap: .35em; min-height: 40px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--code-bg); box-shadow: var(--shadow); color: var(--code-word); font-size: var(--text-small); font-weight: 700; text-decoration: none; }
+.badges span { color: var(--code-name); }
 .tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
 .tabs button { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .tabs button[aria-selected="true"] { border-color: var(--link); font-weight: 700; }
@@ -204,7 +209,8 @@ footer { padding-block: 28px; }
 
 @media (hover: hover) {
   .bar a:hover { text-decoration: underline; }
-  .solid:hover { background: var(--accent-hover); }
+  .bar .solid:hover { background: var(--accent-hover); text-decoration: none; }
+  .badges a:hover { background: var(--code-button); }
   .examples article:hover h3 button { text-decoration-thickness: 3px; }
   .examples article:hover .frame { box-shadow: var(--shadow-raised); }
   .copy button:hover { background: var(--code-button-hover); }
@@ -229,6 +235,9 @@ footer { padding-block: 28px; }
   .examples article, .examples article:nth-child(-n + 2) { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
+  .hero { padding-top: 24px; }
+  .lead, #install { margin-top: 16px; }
+  #install .pair { gap: 12px; }
   .demo { padding: 14px; border-radius: 28px; }
   .demo pre { padding: 16px 12px; font-size: .78rem; }
   dialog pre { padding-inline: 12px; }

@@ -5,6 +5,7 @@ import { content, examples } from "./content.js";
 
 const site = "https://viewspec.github.io";
 const repo = "https://github.com/viewspec/viewspec";
+const npm = "https://www.npmjs.com/package/@viewspec/cli";
 /** The released version that checks the examples. */
 const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["@viewspec/core"];
 const languages = Object.keys(content);
@@ -86,7 +87,7 @@ function render(language) {
         softwareVersion: version,
         license: "https://opensource.org/license/mit",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        sameAs: [repo, "https://www.npmjs.com/package/@viewspec/cli"],
+        sameAs: [repo, npm],
       },
       {
         "@type": "FAQPage",
@@ -134,12 +135,24 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <a class="skip" href="#main">${page.skip}</a>
 <header class="top"><div class="wrap bar">
 <div class="id"><a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a><a class="version" href="${repo}/releases/tag/v${version}">v${version}</a></div>
-<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a href="${repo}">GitHub</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
+<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a class="solid" href="${repo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>${page.star}</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
 </div></header>
 <main id="main">
 <div class="hero"><div class="wrap">
 <h1>${hero.title}</h1>
-<div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
+<p class="lead">${hero.lead}</p>
+<section id="install">
+<div class="pair">
+<div><h2>${install.agent}</h2>${copyable("npx skills add viewspec/viewspec")}</div>
+<div><h2>${install.human}</h2>${copyable("npm install --global @viewspec/cli")}</div>
+</div>
+<p class="copy-status" role="status"></p>
+<ul class="badges">
+<li><a href="${npm}">npm <span>v${version}</span></a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">VS Code</a></li>
+<li><a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a></li>
+</ul>
+</section>
 <div class="demo">
 <blockquote>${hero.said}</blockquote>
 <div class="source">${[["vl", composerSource], ["vsp", behaviorSource]].map(([type, source]) => `<div><p><code>message-composer.${type}</code></p>${code(source, `message-composer.${type}`)}</div>`).join("")}</div>
@@ -178,15 +191,7 @@ ${[["web", "<span></span>"], ["phone"], ["term"], ["desktop", "<span></span>"], 
 <dl class="why">${why.items.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>
 <p class="more">${why.together}</p>
 </section>
-<section class="tint" id="install"><div class="wrap">
-<h2>${install.title}</h2>
-<div class="pair">
-<div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
-<div><h3>${install.human}</h3>${copyable("npm install --global @viewspec/cli")}</div>
-</div>
-<p class="copy-status" role="status"></p>
-</div></section>
-<section class="wrap" id="editors">
+<section class="tint" id="editors"><div class="wrap">
 <h2>${guide.title}</h2>
 <p class="note">${guide.lead}</p>
 <div class="tabs" role="tablist" aria-label="${guide.title}" hidden>${guide.tabs.map(({ name }, index) => `<button type="button" role="tab" id="tab-${index}" aria-controls="panel-${index}">${name}</button>`).join("")}</div>
@@ -194,15 +199,15 @@ ${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" 
 <ol>${steps.map(([text, command]) => `<li><p>${text}</p>${command && copyable(command)}</li>`).join("")}</ol>
 <p><a href="${link}">${guide.more}${english}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
 <p class="copy-status" role="status"></p>
-</section>
-<section class="tint" id="parser"><div class="wrap split">
+</div></section>
+<section id="parser"><div class="wrap split">
 <div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
 <div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
 </div></section>
-<section class="wrap split" id="faq">
+<section class="tint" id="faq"><div class="wrap split">
 <h2>${faq.title}</h2>
 <div class="faq">${faq.items.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
-</section>
+</div></section>
 </main>
 <footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
 <script>
