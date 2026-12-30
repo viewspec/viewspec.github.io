@@ -47,7 +47,7 @@ async function expectOrders(items, numbers) {
   const listed = samples.filter(([number]) => numbers.includes(number));
   await expect(items).toHaveCount(listed.length);
   for (const [index, values] of listed.entries()) {
-    for (const value of values) await expect(items.nth(index)).toContainText(value);
+    for (const value of values) await expect(items.nth(index).getByText(value, { exact: true })).toBeVisible();
     await expect(button(items.nth(index), "View order")).toBeVisible();
   }
 }
