@@ -1,7 +1,5 @@
 screen "Filter Drawer"
 
-uses "./filter-drawer.vl"
-
 resource Products
 
 when "Filters" is pressed

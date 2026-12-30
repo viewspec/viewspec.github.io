@@ -1,6 +1,4 @@
 screen "Photo Carousel"
 
-uses "./carousel.vl"
-
 when "Beach at sunrise", "Harbor at noon", or "Lighthouse at night" is pressed
   transition "Photo"

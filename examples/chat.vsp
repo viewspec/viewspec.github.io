@@ -1,7 +1,5 @@
 screen "Chat"
 
-uses "./chat.vl"
-
 resource Messages
 
 show each item in Messages like the samples in "Messages"

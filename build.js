@@ -36,7 +36,7 @@ function loadExample(name) {
   const [vl, vsp] = [read(`${name}.vl`), read(`${name}.vsp`)];
   const layout = parseViewLayout(vl);
   const spec = parseViewSpec(vsp);
-  const problems = [...layout.diagnostics, ...spec.diagnostics, ...validatePair(spec, layout)];
+  const problems = [...layout.diagnostics, ...spec.diagnostics, ...validatePair(spec, `${name}.vsp`, [{ fileName: `${name}.vl`, result: layout }])];
   if (problems.length > 0) throw new Error(`${name}: ${problems[0].message}`);
   const svg = renderWireframe(layout);
   writeFileSync(`dist/wireframes/${name}.svg`, svg);

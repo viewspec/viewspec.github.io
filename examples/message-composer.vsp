@@ -1,7 +1,5 @@
 screen "Message Composer"
 
-uses "./message-composer.vl"
-
 form MessageForm @send
   field message
     label "Message"

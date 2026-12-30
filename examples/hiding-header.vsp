@@ -1,7 +1,5 @@
 screen "Hiding Header"
 
-uses "./hiding-header.vl"
-
 when "Article" is scrolled down
   close "Header"
 
