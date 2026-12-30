@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseViewLayout } from "@viewspec/core";
 import { build } from "esbuild";
+import { escape } from "./page.js";
 
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
-const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
 /** Every `live/<group>/<name>.tsx`, as `<group>/<name>`. */
-const screens = () =>
+export const screens = () =>
   ["screens", "patterns", "components", "cards"]
     .filter((group) => existsSync(`live/${group}`))
     .flatMap((group) => readdirSync(`live/${group}`)

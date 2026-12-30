@@ -1,15 +1,9 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { parseViewLayout, parseViewSpec, validatePair } from "@viewspec/core";
-import { renderWireframe } from "@viewspec/renderer-svg";
+import { parseViewLayout } from "@viewspec/core";
 import { content, examples } from "./content.js";
+import { buildGallery } from "./gallery.js";
 import { buildLive } from "./live.js";
-
-const site = "https://viewspec.github.io";
-const repo = "https://github.com/viewspec/viewspec";
-const npm = "https://www.npmjs.com/package/@viewspec/cli";
-/** The released version that checks the examples. */
-const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["@viewspec/core"];
-const languages = Object.keys(content);
+import { code, escape, footer, head, header, highlight, languages, loadExample, npm, repo, site, version } from "./page.js";
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/ko", { recursive: true });
@@ -21,35 +15,7 @@ cpSync(`${font}/web/variable/pretendardvariable-dynamic-subset.css`, `${fontOut}
 cpSync(`${font}/web/variable/woff2-dynamic-subset`, `${fontOut}/woff2-dynamic-subset`, { recursive: true });
 cpSync(`${font}/LICENSE.txt`, `${fontOut}/LICENSE.txt`);
 
-const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-const read = (file) => readFileSync(`examples/patterns/${file}`, "utf8");
-
-/** Each line is a block that keeps its own newline, so a wrapped row can hang under its indent and copying gives the source. */
-function highlight(source) {
-  return source.trimEnd().split("\n").map((line, index, lines) => {
-    const [, indent, word, rest] = line.match(/^(\s*)(\S*)(.*)$/);
-    const marked = rest.replace(/("(?:\\"|[^"])*")|([a-z]+=)|([^"]+?(?=[a-z]+=|"|$))/g, (part, text, name) =>
-      text ? `<i>${escape(text)}</i>` : name ? `<u>${name}</u>` : escape(part));
-    const end = index < lines.length - 1 ? "\n" : "";
-    return `<span class="line" style="--indent:${indent.length}">${indent}<b>${escape(word)}</b>${marked}${end}</span>`;
-  }).join("");
-}
-
-/** A named block can scroll sideways, so the keyboard must reach it. */
-const code = (source, name) => `<pre${name ? ` tabindex="0" role="group" aria-label="${name}"` : ""}><code>${source}</code></pre>`;
-
-/** Reads a pair of examples, stops the build when it has a mistake, and draws its wireframe. */
-function loadExample(name) {
-  const [vl, vsp] = [read(`${name}.vl`), read(`${name}.vsp`)];
-  const layout = parseViewLayout(vl);
-  const spec = parseViewSpec(vsp);
-  const problems = [...layout.diagnostics, ...spec.diagnostics, ...validatePair(spec, `${name}.vsp`, [{ fileName: `${name}.vl`, result: layout }])];
-  if (problems.length > 0) throw new Error(`${name}: ${problems[0].message}`);
-  const svg = renderWireframe(layout);
-  writeFileSync(`dist/wireframes/${name}.svg`, svg);
-  const [, width, height] = svg.match(/width="([\d.]+)" height="([\d.]+)"/);
-  return { vl, vsp, width: Math.round(width), height: Math.round(height) };
-}
+const firstPageExample = (name) => loadExample("patterns", name, `wireframes/${name}.svg`);
 
 const parserSample = `const { diagnostics } = parseViewLayout(\`screen "Login"
 
@@ -65,7 +31,7 @@ function render(language) {
   const { hero, platforms, why, install, guide, parser, faq, docs } = page;
   const url = site + page.path;
   const copyable = (text) => `<div class="copy">${code(escape(text))}<button type="button" aria-label="${page.copy}: ${escape(text)}" data-copy="${escape(text)}">${page.copy}</button></div>`;
-  const composer = loadExample("message-composer");
+  const composer = firstPageExample("message-composer");
   const composerSource = highlight(composer.vl.split("View\n")[1].replace(/^ {4}/gm, "").replace("  Form\n", "")
     .replace(' label=hidden placeholder="Ask anything"', "").replaceAll(" label=hidden", ""))
     .replace(/<u>(pin|lines)=<\/u>([\w-]+)/g, "<mark>$1=$2</mark>");
@@ -99,45 +65,15 @@ function render(language) {
     ],
   };
 
-  return `<!doctype html>
-<html lang="${language}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(page.title)}</title>
-<meta name="description" content="${escape(page.description)}">
-<link rel="canonical" href="${url}">
-${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${site}${content[other].path}">`).join("\n")}
-<link rel="alternate" hreflang="x-default" href="${site}/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="ViewSpec">
-<meta property="og:title" content="${escape(page.title)}">
-<meta property="og:description" content="${escape(page.description)}">
-<meta property="og:url" content="${url}">
-<meta property="og:locale" content="${language === "ko" ? "ko_KR" : "en_US"}">
-<meta property="og:image" content="${site}/og-${language}.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${escape(`ViewSpec: ${hero.title.replaceAll("\u00a0", " ")}. TextArea "Message" lines=1-6, Button "Send" pin=bottom-right`)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap"></noscript>
-<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
-</head>
+  return `${head({
+    language,
+    title: page.title,
+    description: page.description,
+    path: "",
+    extra: `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`,
+  })}
 <body>
-<a class="skip" href="#main">${page.skip}</a>
-<header class="top"><div class="wrap bar">
-<div class="id"><a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a><a class="version" href="${repo}/releases/tag/v${version}">v${version}</a></div>
-<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a class="solid" href="${repo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>${page.star}</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
-</div></header>
+${header(language, "")}
 <main id="main">
 <div class="hero"><div class="wrap">
 <h1>${hero.title}</h1>
@@ -166,7 +102,7 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <p class="note">${page.examples.note}</p>
 <div class="examples">
 ${examples.map(([name, word, position], index) => {
-    const { vl, vsp, width, height } = loadExample(name);
+    const { vl, vsp, width, height } = firstPageExample(name);
     if (!`${vl}${vsp}`.includes(word)) throw new Error(`${name} does not contain ${word}`);
     const title = page.examples.items[index];
     const image = `<img style="object-position: ${position}" src="/wireframes/${name}.svg" alt="${page.examples.alt} ${title}" width="${width}" height="${height}" loading="lazy">`;
@@ -210,7 +146,7 @@ ${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" 
 <div class="faq">${faq.items.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
 </div></section>
 </main>
-<footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
+${footer(page.links)}
 <script>
 let timer;
 for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", async () => {
@@ -269,10 +205,14 @@ for (const button of document.querySelectorAll("[data-open]")) button.addEventLi
 
 for (const language of languages) writeFileSync(`dist${content[language].path}index.html`, render(language));
 
-const alternates = languages.map((language) => `<xhtml:link rel="alternate" hreflang="${language}" href="${site}${content[language].path}"/>`).join("");
+const paths = ["", ...buildGallery()];
+const urls = paths.flatMap((path) => {
+  const alternates = languages.map((language) => `<xhtml:link rel="alternate" hreflang="${language}" href="${site}${content[language].path}${path}"/>`).join("");
+  return languages.map((language) => `<url><loc>${site}${content[language].path}${path}</loc>${alternates}</url>`);
+});
 writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${languages.map((language) => `<url><loc>${site}${content[language].path}</loc>${alternates}</url>`).join("\n")}
+${urls.join("\n")}
 </urlset>
 `);
 writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
