@@ -227,6 +227,17 @@ test.describe("orders, narrow layout", () => {
       .toBe(narrow.height);
   });
 
+  test("Filters stays closed after the window widens and narrows again", async ({ page }) => {
+    await button(page, "Filters").click();
+    await expect(dialog(page)).toBeVisible();
+    await page.setViewportSize(wide);
+    await expect(page.getByRole("table")).toHaveCount(1);
+    await page.setViewportSize(narrow);
+    await expect(page.getByRole("table", { includeHidden: true })).toHaveCount(0);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
   test('when "View order" is pressed on a card', async ({ page }) => {
     await button(page, "View order").first().click();
     await expectBackFrom(page, "Order Detail", cards(page).first());

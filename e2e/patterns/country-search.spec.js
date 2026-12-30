@@ -73,6 +73,11 @@ test.describe("country-search", () => {
     await expectFiltered(page, "KEN");
   });
 
+  test("a trailing space still finds the country", async ({ page }) => {
+    await country(page).fill("Kenya ");
+    await expect(result(page, "Kenya")).toBeVisible();
+  });
+
   test('show "No country found." when Countries is empty', async ({ page }) => {
     await country(page).fill("k");
     await expect(results(page).first()).toBeVisible();

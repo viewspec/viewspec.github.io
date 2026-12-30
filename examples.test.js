@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { test } from "node:test";
@@ -51,6 +51,22 @@ test("examples/ holds the tag's examples in four groups and no loose files", () 
 
 test("the check passes on the committed examples", async () => {
   const { status, output } = check("--from", await tarball());
+  assert.equal(status, 0, output);
+});
+
+test("writing removes the .vl and .vsp files the tag does not have, and keeps a dotfile", async () => {
+  const from = await tarball();
+  const dir = join(work, "stale");
+  cpSync("examples", dir, { recursive: true });
+  const stale = ["cards/not-in-the-tag.vl", "screens/not-in-the-tag.vsp"].map((file) => join(dir, file));
+  for (const path of stale) writeFileSync(path, "");
+  const dotfile = join(dir, "cards/.keep");
+  writeFileSync(dotfile, "");
+  const write = spawnSync(process.execPath, ["scripts/copy-examples.js", "--dir", dir, "--from", from], { encoding: "utf8" });
+  assert.equal(write.status, 0, write.stderr);
+  assert.deepEqual(stale.filter((path) => existsSync(path)), [], "files the tag does not have");
+  assert.ok(existsSync(dotfile), "the dotfile stays");
+  const { status, output } = check("--dir", dir, "--from", from);
   assert.equal(status, 0, output);
 });
 

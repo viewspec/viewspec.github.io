@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 p-4">
       <h1 className="cn-font-heading text-2xl font-semibold text-balance">Welcome Back</h1>
-      <form className="w-full max-w-xs" {...form.submit(() => login.run(() => transition("Home")))}>
+      <form className="w-full max-w-xs" {...form.submit(() => login.run(() => transition("Home")), login.clear)}>
         <FieldGroup>
           {login.alert}
           <FormField form={form} name="email">

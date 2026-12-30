@@ -28,7 +28,7 @@ export default function Signup() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 p-4">
       <h1 className="cn-font-heading text-2xl font-semibold text-balance">Create Account</h1>
-      <form className="w-full max-w-xs" {...form.submit(() => signUp.run(() => transition("Home")))}>
+      <form className="w-full max-w-xs" {...form.submit(() => signUp.run(() => transition("Home")), signUp.clear)}>
         <FieldGroup>
           {signUp.alert}
           <FormField form={form} name="name">

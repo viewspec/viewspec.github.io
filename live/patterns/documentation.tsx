@@ -101,7 +101,10 @@ export default function Documentation() {
                 onClick={(event) => {
                   event.preventDefault();
                   setCurrent(name);
-                  refs.current[name]?.scrollIntoView({ block: "start" });
+                  const column = content.current;
+                  const section = refs.current[name];
+                  if (!column || !section) return;
+                  column.scrollTo({ top: column.scrollTop + section.getBoundingClientRect().top - column.getBoundingClientRect().top });
                 }}
               >
                 {name}

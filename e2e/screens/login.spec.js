@@ -91,6 +91,15 @@ test.describe("login", () => {
   });
 });
 
+test("a submit stopped by validation removes the alert of the failed action", async ({ page }) => {
+  await openScreen(page, "screens/login", "?result=unauthorized");
+  await submit(page);
+  await expectFailed(page, "Invalid email or password");
+  await submit(page, { email: "" });
+  await expectRejected(page, field(page, "Email"), "Email is required.");
+  await expect(page.getByRole("alert").filter({ hasText: "Invalid email or password" })).toHaveCount(0);
+});
+
 for (const [name, message] of [
   ["unauthorized", "Invalid email or password"],
   ["network", "Please check your connection"],

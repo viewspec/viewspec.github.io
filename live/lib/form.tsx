@@ -25,9 +25,10 @@ export interface FieldSpec {
   rules?: readonly Rule[];
 }
 
-function firstError(name: string, fields: Record<string, FieldSpec>, values: Record<string, string>) {
+function firstError(name: string, fields: Record<string, FieldSpec>, values: Record<string, string>, badInput: boolean) {
   const { label, type, rules = [] } = fields[name];
   const value = values[name];
+  if (badInput) return `${label} must be a number.`;
   for (const rule of rules) {
     const [kind, argument = ""] = rule.split(" ");
     if (kind === "required") {
@@ -52,7 +53,7 @@ function firstError(name: string, fields: Record<string, FieldSpec>, values: Rec
 
 /**
  * A `.vsp` form. Give the fields in `.vsp` order. Values are strings.
- * Spread `submit(action)` on the `<form>`: `action` runs only when every field is valid.
+ * Spread `submit(action, stopped)` on the `<form>`: `action` runs only when every field is valid, else `stopped` runs.
  */
 export function useForm<Name extends string>(fields: Record<Name, FieldSpec>, initial: Partial<Record<Name, string>> = {}) {
   const prefix = useId();
@@ -85,15 +86,23 @@ export function useForm<Name extends string>(fields: Record<Name, FieldSpec>, in
     return { label, error, value: values[name], set, control, input };
   };
 
-  const submit = (action: (values: Record<Name, string>) => void) => ({
+  const submit = (action: (values: Record<Name, string>) => void, stopped?: () => void) => ({
     noValidate: true,
     onSubmit: (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       const form = event.currentTarget;
       const found: Partial<Record<Name, string>> = {};
-      for (const name of names) found[name] = firstError(name, fields, values);
-      flushSync(() => setErrors(found));
-      if (names.some((name) => found[name])) form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      for (const name of names) {
+        const control = form.elements.namedItem(name);
+        const badInput = control instanceof HTMLInputElement && control.validity.badInput;
+        found[name] = firstError(name, fields, values, badInput);
+      }
+      const invalid = names.some((name) => found[name]);
+      flushSync(() => {
+        setErrors(found);
+        if (invalid) stopped?.();
+      });
+      if (invalid) form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       else action(values);
     },
   });

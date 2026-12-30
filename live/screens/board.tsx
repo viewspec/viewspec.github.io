@@ -53,6 +53,7 @@ export default function Board() {
             form.field("taskTitle").set("");
             form.field("assignee").set("");
           }),
+          addTask.clear,
         )}
       >
         <FieldGroup>

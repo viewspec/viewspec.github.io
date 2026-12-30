@@ -65,6 +65,7 @@ export default function Orders() {
   );
   const [applied, setApplied] = useState({ search: "", status: "" });
   const [filtering, setFiltering] = useState(false);
+  if (wide && filtering) setFiltering(false);
   const search = applied.search.trim().toLowerCase();
   const listed = orders.filter(
     (order) =>

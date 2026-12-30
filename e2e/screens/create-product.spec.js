@@ -80,6 +80,18 @@ test.describe("create-product", () => {
     await expect(field(page, "Inventory quantity")).not.toHaveAttribute("aria-invalid", "true");
   });
 
+  for (const [label, typed] of [
+    ["Inventory quantity", "-e"],
+    ["Price", "1e"],
+  ]) {
+    test(`${label} rejects "${typed}" as not a number`, async ({ page }) => {
+      for (const [other, value] of Object.entries(valid)) if (other !== label) await field(page, other).fill(value);
+      await field(page, label).pressSequentially(typed);
+      await page.getByRole("button", { name: "Save Product", exact: true }).click();
+      await expectRejected(page, field(page, label), `${label} must be a number.`);
+    });
+  }
+
   test('createProduct success transition "Product Detail"', async ({ page }) => {
     await submit(page);
     await expectBackFrom(page, "Product Detail", field(page, "SKU"));

@@ -33,7 +33,7 @@ export default function AccountSettings() {
   const [status, setStatus] = useState("");
   const [confirming, setConfirming] = useState(false);
   const weekly = form.field("weeklySummaryEmail");
-  const { onSubmit, ...formProps } = form.submit(() => save.run(() => setStatus("Settings saved")));
+  const { onSubmit, ...formProps } = form.submit(() => save.run(() => setStatus("Settings saved")), save.clear);
 
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6 p-4">

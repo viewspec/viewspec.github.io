@@ -264,7 +264,7 @@ test.describe("example page", () => {
     {
       root: "/ko/",
       button: (file) => `${file} 복사`,
-      copied: (file) => `${file}을 복사했습니다.`,
+      copied: (file) => `${file} 파일을 복사했습니다.`,
       failed: "복사하지 못했습니다. 파일을 선택해 두었으니 직접 복사하세요.",
     },
   ];

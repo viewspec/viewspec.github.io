@@ -18,7 +18,7 @@ export default function CountrySearch() {
   const [country, setCountry] = useState("");
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const found = countries.filter((name) => name.toLowerCase().includes(country.toLowerCase()));
+  const found = countries.filter((name) => name.toLowerCase().includes(country.trim().toLowerCase()));
 
   const pick = (name: string) => {
     setCountry(name);

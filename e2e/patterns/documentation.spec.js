@@ -61,6 +61,20 @@ test.describe("documentation", () => {
     await expectCurrent(page, "Install");
   });
 
+  test("on the example page, pressing an On this page link scrolls the article, never the page", async ({ page }) => {
+    await page.goto("/examples/patterns/documentation/");
+    const screen = page.frameLocator('iframe[title="Live screen: Documentation"]');
+    const column = await scrollerOf(section(screen, "Install"));
+    await onThisPage(screen, "Configure").scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    await onThisPage(screen, "Configure").click();
+    await expect
+      .poll(async () => Math.abs(await offsetIn(screen, "Configure", column)) <= 24 || (await fromEnd(column)) <= 2)
+      .toBe(true);
+    expect(await scrollTop(column)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY), "outer window.scrollY").toBe(before);
+  });
+
   for (const name of ["Getting started", "Settings"]) {
     test(`when "${name}" is pressed`, async ({ page }) => {
       await guide(page, name).click();

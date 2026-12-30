@@ -44,7 +44,7 @@ export default function Onboarding() {
       <p className="text-muted-foreground max-w-xs text-pretty">Create shared UI documents before implementation</p>
       <form
         className="w-full max-w-xs text-left"
-        {...form.submit(() => completeOnboarding.run(() => transition("Home")))}
+        {...form.submit(() => completeOnboarding.run(() => transition("Home")), completeOnboarding.clear)}
       >
         <FieldGroup>
           {completeOnboarding.alert}

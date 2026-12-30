@@ -26,7 +26,7 @@ export default function CreateProduct() {
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-4 p-4">
       <h1 className="cn-font-heading text-2xl font-semibold text-balance">Create Product</h1>
-      <form {...form.submit(() => createProduct.run(() => transition("Product Detail")))}>
+      <form {...form.submit(() => createProduct.run(() => transition("Product Detail")), createProduct.clear)}>
         <FieldGroup>
           {createProduct.alert}
           <FormField form={form} name="productName">

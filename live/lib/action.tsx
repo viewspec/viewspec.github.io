@@ -17,6 +17,7 @@ const reveal = (node: HTMLElement | null) => {
 /**
  * One `.vsp` action. `exceptions` maps each exception name to its `message`.
  * `run(success)` calls `success` unless one of them is chosen; then `alert` holds its message.
+ * `clear()` removes that message.
  */
 export function useAction(exceptions: Record<string, string> = {}) {
   const [failure, setFailure] = useState<{ message: string; attempt: number }>();
@@ -35,5 +36,6 @@ export function useAction(exceptions: Record<string, string> = {}) {
       <AlertDescription>{failure.message}</AlertDescription>
     </Alert>
   );
-  return { run, alert };
+  const clear = () => setFailure(undefined);
+  return { run, clear, alert };
 }

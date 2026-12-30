@@ -41,12 +41,14 @@ async function load() {
 
 const files = await load();
 
+/** The files under --dir, without dotfiles, as paths from --dir. */
+const list = () =>
+  readdirSync(values.dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => relative(values.dir, join(entry.parentPath, entry.name)));
+
 if (values.check) {
-  const present = new Set(
-    readdirSync(values.dir, { recursive: true, withFileTypes: true })
-      .filter((entry) => !entry.isDirectory() && !entry.name.startsWith("."))
-      .map((entry) => relative(values.dir, join(entry.parentPath, entry.name))),
-  );
+  const present = new Set(list());
   const problems = [
     ...[...files].flatMap(([path, contents]) => {
       if (!present.has(path)) return [`missing: ${path}`];
@@ -62,5 +64,8 @@ if (values.check) {
   for (const [path, contents] of files) {
     mkdirSync(join(values.dir, dirname(path)), { recursive: true });
     writeFileSync(join(values.dir, path), contents);
+  }
+  for (const path of list()) {
+    if (/\.(vl|vsp)$/.test(path) && !files.has(path)) rmSync(join(values.dir, path));
   }
 }
