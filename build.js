@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { parseViewLayout, parseViewSpec, validatePair } from "@viewspec/core";
 import { renderWireframe } from "@viewspec/renderer-svg";
 import { content, examples } from "./content.js";
+import { buildLive } from "./live.js";
 
 const site = "https://viewspec.github.io";
 const repo = "https://github.com/viewspec/viewspec";
@@ -291,3 +292,5 @@ writeFileSync("dist/llms.txt", `# ViewSpec
 
 ${content.en.faq.items.map(([question, answer]) => `### ${question}\n\n${answer.replace(/<\/?code>/g, "`").replace(/<[^>]+>/g, "")}`).join("\n\n")}
 `);
+
+await buildLive();
