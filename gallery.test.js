@@ -118,6 +118,37 @@ test("each example page shows every file's exact text and copies the whole file"
   }
 });
 
+test("each example page explains itself, and says so only when the screen holds more data", () => {
+  const lines = {
+    en: {
+      web: "A web build of these two files. The same files can build other platforms.",
+      extra: "This screen holds more data than the sample in the files.",
+    },
+    ko: {
+      web: "두 파일을 웹으로 만든 예입니다. 같은 파일로 다른 플랫폼도 만들 수 있습니다.",
+      extra: "파일의 견본보다 많은 데이터를 넣었습니다.",
+    },
+  };
+  for (const { language, root } of languages) {
+    for (const { id } of withPage) {
+      const main = textOf(read(`${root}examples/${id}/index.html`).match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "");
+      const extraData = /^export const extraData = true;$/m.test(readFileSync(`live/${id}.tsx`, "utf8"));
+      assert.ok(main.includes(lines[language].web), `${language} ${id} explanation`);
+      assert.equal(main.includes(lines[language].extra), extraData, `${language} ${id} extra-data sentence`);
+    }
+  }
+});
+
+test("each live page is kept out of search and may neither connect nor submit a form", () => {
+  for (const { id } of withPage) {
+    const metas = read(`/live/${id}/index.html`).match(/<meta\b[^>]*>/g) ?? [];
+    const content = (name, value) => attribute(metas.find((tag) => attribute(tag, name) === value) ?? "", "content") ?? "";
+    assert.match(content("name", "robots"), /\bnoindex\b/, `${id} robots`);
+    const policy = content("http-equiv", "Content-Security-Policy").split(";").map((directive) => directive.trim());
+    for (const directive of ["connect-src 'none'", "form-action 'none'"]) assert.ok(policy.includes(directive), `${id} CSP ${directive}`);
+  }
+});
+
 test("the notices name shadcn/ui and its MIT license, and every new page links them", () => {
   const notices = read("/third-party-notices.txt");
   assert.match(notices, /shadcn\/ui/);

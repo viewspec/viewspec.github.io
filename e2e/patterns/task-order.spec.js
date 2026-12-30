@@ -56,6 +56,25 @@ test.describe("task-order", () => {
     await expectOrder(page, [release, printer]);
   });
 
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+
+    test('when "Move" is dragged by touch', async ({ page }) => {
+      const from = await move(page, release).boundingBox();
+      const to = await task(page, printer).boundingBox();
+      const x = from.x + from.width / 2;
+      const start = from.y + from.height / 2;
+      const end = to.y + to.height * 0.8;
+      const session = await page.context().newCDPSession(page);
+      const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
+
+      await touch("touchStart", { x, y: start });
+      for (let step = 1; step <= 10; step++) await touch("touchMove", { x, y: start + ((end - start) * step) / 10 });
+      await touch("touchEnd");
+      await expectOrder(page, [printer, release]);
+    });
+  });
+
   test("moves a task with the arrow keys on its handle", async ({ page }) => {
     await move(page, release).press("ArrowUp");
     await expectOrder(page, [release, printer]);

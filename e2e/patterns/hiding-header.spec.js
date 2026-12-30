@@ -53,13 +53,7 @@ test.describe("hiding-header", () => {
     await scrolledDown(page);
   });
 
-  test('when "Article" is scrolled up', async ({ page }) => {
-    const scroller = await scrolledDown(page);
-    await scrollTo(scroller, { scrollTop: 500 });
-    await expectHeader(page, true);
-  });
-
-  test("pin=top returns the header at the top of the screen in the middle of the article", async ({ page }) => {
+  test('when "Article" is scrolled up, pin=top returns the header at the top of the screen', async ({ page }) => {
     const scroller = await scrolledDown(page);
     await scrollTo(scroller, { scrollTop: 500 });
     await expectHeader(page, true);

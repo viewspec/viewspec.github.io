@@ -47,17 +47,12 @@ test.describe("operations-dashboard", () => {
     await expect(activity(page).last()).toBeInViewport();
   });
 
-  test('when "Acknowledge Alert" is pressed', async ({ page }) => {
-    await acknowledge(page).click();
-    await expect(acknowledge(page)).toHaveCount(0);
-    await expect(page.getByRole("alert")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /^Next screen:/ })).toHaveCount(0);
-  });
-
-  test("acknowledgeAlert success invalidate Alerts", async ({ page }) => {
+  test('when "Acknowledge Alert" is pressed, acknowledgeAlert success invalidate Alerts', async ({ page }) => {
     await acknowledge(page).click();
     await expect(text(page, "Critical alert")).toHaveCount(0);
     await expect(acknowledge(page)).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /^Next screen:/ })).toHaveCount(0);
   });
 
   test("acknowledgeAlert success invalidate DashboardMetrics", async ({ page }) => {

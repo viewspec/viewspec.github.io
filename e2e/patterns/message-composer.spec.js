@@ -120,8 +120,10 @@ test.describe("message-composer", () => {
       });
       const left = await addFiles(page).boundingBox();
       const right = await send(page).boundingBox();
-      expect(left.x - field.x).toBeLessThanOrEqual(24);
-      expect(field.x + field.width - (right.x + right.width)).toBeLessThanOrEqual(24);
+      for (const beside of [left.x - field.x, field.x + field.width - (right.x + right.width)]) {
+        expect(beside).toBeGreaterThanOrEqual(0);
+        expect(beside).toBeLessThanOrEqual(24);
+      }
       for (const button of [left, right]) {
         const below = field.y + field.height - (button.y + button.height);
         expect(below).toBeGreaterThanOrEqual(0);

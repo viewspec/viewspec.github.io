@@ -61,6 +61,8 @@ test.describe("payments-table", () => {
     const loads = await loadAll(page);
     expect(loads, "the next payments were loaded").toBeGreaterThan(0);
     expect(loads, "the payments run out").toBeLessThan(20);
+    await expect(rows(page)).toHaveCount(42);
+    await expect(cells(rows(page).last())).toHaveText(["Ivan", "ivan@example.com", "Paid", "$209.00"]);
     for (const [index, values] of samples.entries()) await expect(cells(rows(page).nth(index))).toHaveText(values);
   });
 

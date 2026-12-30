@@ -4,20 +4,35 @@ import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["@viewspec/core"];
 const work = mkdtempSync(join(tmpdir(), "examples-test-"));
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
+/** Downloads the release tag, trying up to 3 times. */
+async function fetchTag() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(`https://codeload.github.com/viewspec/viewspec/tar.gz/refs/tags/v${version}`);
+      assert.ok(response.ok, `download of tag v${version}: ${response.status}`);
+      const path = join(work, "tag.tar.gz");
+      writeFileSync(path, Buffer.from(await response.arrayBuffer()));
+      return path;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await setTimeout(attempt * 1000);
+    }
+  }
+}
+
+/** One download for the whole file. A failed one is not kept, so the next test tries again. */
 let download;
 const tarball = () =>
-  (download ??= (async () => {
-    const response = await fetch(`https://codeload.github.com/viewspec/viewspec/tar.gz/refs/tags/v${version}`);
-    assert.ok(response.ok, `download of tag v${version}: ${response.status}`);
-    const path = join(work, "tag.tar.gz");
-    writeFileSync(path, Buffer.from(await response.arrayBuffer()));
-    return path;
-  })());
+  (download ??= fetchTag().catch((error) => {
+    download = undefined;
+    throw error;
+  }));
 
 function check(...args) {
   const { status, stdout, stderr } = spawnSync(process.execPath, ["scripts/copy-examples.js", "--check", ...args], { encoding: "utf8" });
@@ -34,8 +49,8 @@ test("examples/ holds the tag's examples in four groups and no loose files", () 
   }
 });
 
-test("the check passes on the committed examples", () => {
-  const { status, output } = check();
+test("the check passes on the committed examples", async () => {
+  const { status, output } = check("--from", await tarball());
   assert.equal(status, 0, output);
 });
 

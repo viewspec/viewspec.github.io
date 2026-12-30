@@ -11,12 +11,21 @@ async function open(page, path) {
 
 const liveFrame = (page, title) => page.frameLocator(`iframe[title="Live screen: ${title}"], iframe[title="실제 화면: ${title}"]`);
 
-/** Records the path of every request of the page and its frames. */
-function watchPaths(page) {
-  const paths = [];
-  page.on("request", (request) => paths.push(new URL(request.url()).pathname));
-  return paths;
+/** Records the URL of every http(s) request of the page and its frames. */
+function watchRequests(page) {
+  const urls = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (["http:", "https:"].includes(url.protocol)) urls.push(url);
+  });
+  return urls;
 }
+
+/** The web font that the head of every page loads, as the first page did before the gallery. */
+const fontOrigins = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
+
+/** The requested URLs that go neither to the site nor to the web font. */
+const outside = (urls, baseURL) => urls.filter((url) => ![new URL(baseURL).origin, ...fontOrigins].includes(url.origin)).map(String);
 
 /** The widths of the live frame, of the room it has, and of what that room scrolls. */
 const frameSize = (page) =>
@@ -165,25 +174,29 @@ test.describe("layout", () => {
 
 test.describe("loading", () => {
   for (const path of ["/", "/ko/", "/examples/", "/ko/examples/"]) {
-    test(`${path} requests nothing under /live/`, async ({ page }) => {
-      const paths = watchPaths(page);
+    test(`${path} requests nothing under /live/ and nothing from outside`, async ({ page, baseURL }) => {
+      const urls = watchRequests(page);
       await open(page, path);
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
       await page.waitForLoadState("networkidle");
-      expect(paths.filter((requested) => requested.startsWith("/live/"))).toEqual([]);
+      expect(urls.map((url) => url.pathname).filter((requested) => requested.startsWith("/live/"))).toEqual([]);
+      expect(outside(urls, baseURL)).toEqual([]);
     });
   }
 
   for (const { id, title, exceptions } of withPage) {
-    test(`/examples/${id}/ shows its live screen, loads no other, and offers its failures`, async ({ page }) => {
-      const paths = watchPaths(page);
+    test(`/examples/${id}/ shows its live screen, loads no other, and offers its failures`, async ({ page, baseURL }) => {
+      const urls = watchRequests(page);
       await open(page, `/examples/${id}/`);
       await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
       await expect(page.locator(`iframe[title="Live screen: ${title}"]`)).toHaveAttribute("src", `/live/${id}/`);
       await expect(liveFrame(page, title).locator("#root > *").first()).toBeVisible();
       await page.waitForLoadState("networkidle");
-      const entries = paths.filter((path) => /^\/live\/(assets\/)?(screens|patterns|components|cards)\//.test(path));
-      expect([...new Set(entries)].sort()).toEqual([`/live/${id}/`, `/live/assets/${id}.js`].sort());
+      const requested = urls.map((url) => url.pathname);
+      expect(requested).toContain(`/live/${id}/`);
+      const others = withPage.filter((other) => other.id !== id);
+      expect(requested.filter((path) => others.some((other) => path.includes(other.id)))).toEqual([]);
+      expect(outside(urls, baseURL)).toEqual([]);
 
       const result = page.getByRole("combobox", { name: "Next action result", exact: true });
       if (exceptions.length === 0) return expect(result).toHaveCount(0);

@@ -128,7 +128,6 @@ test('when "Latest messages" is pressed', async ({ page }) => {
 test('when "Messages" is scrolled to the start', async ({ page }) => {
   const scroller = await openPaused(page);
   let loads = 0;
-  // At most 8 loads of 200ms each, so the 4 second message timer never fires here.
   for (; loads < 8; loads++) {
     const before = await messages(page).count();
     const reading = await messages(page).first().elementHandle();
@@ -145,6 +144,7 @@ test('when "Messages" is scrolled to the start', async ({ page }) => {
   }
   expect(loads, "earlier messages were loaded").toBeGreaterThan(0);
   expect(loads, "earlier messages run out").toBeLessThan(8);
+  await expect(messages(page).first()).toHaveText("Hello, is anyone there?");
 });
 
 test("on the example page, messages start to arrive only once the chat is on screen", async ({ page }) => {

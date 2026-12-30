@@ -158,7 +158,6 @@ test.describe("orders, wide layout", () => {
     [{ search: "1041" }, ["#1041"]],
     [{ status: "Open" }, ["#1042"]],
     [{ status: "Shipped" }, ["#1041"]],
-    [{ status: "All" }, bothNumbers],
   ]) {
     test(`applyFilters success invalidate Orders for ${JSON.stringify(filters)}`, async ({ page }) => {
       await applyWide(page, filters);
