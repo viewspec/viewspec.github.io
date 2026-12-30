@@ -85,8 +85,9 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .bar a { text-decoration: none; padding-block: 10px; }
 .id { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .version { font-size: var(--text-small); }
-.bar .solid { display: inline-flex; align-self: center; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-.solid svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.bar .solid { display: inline-flex; align-self: center; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+.solid svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
+.solid path { vector-effect: non-scaling-stroke; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--text-subhead); }
 .hero { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(var(--tint), var(--bg)); padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 112px); }
 .hero::before { content: ""; position: absolute; z-index: -1; inset: auto 0 8%; height: 60%; background: radial-gradient(40% 50% at 74% 55%, var(--glow), transparent), radial-gradient(45% 60% at 30% 60%, var(--glow-soft), transparent); filter: blur(48px); }
@@ -174,7 +175,7 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .why dd { margin-top: 8px; font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
 
 #install { padding-block: 0; margin-top: 32px; }
-#install h2 { font-size: var(--text-body); margin-bottom: 8px; }
+#install h2 { font-size: var(--text-body); letter-spacing: 0; margin-bottom: 8px; }
 .copy { display: flex; background: var(--code-bg); border: 1px solid var(--hairline); border-radius: 16px; padding: 7px; box-shadow: var(--shadow); }
 .copy pre { flex: 1; padding: 12px; outline: 0; }
 .copy code { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -182,7 +183,7 @@ dialog form button { min-height: 44px; padding-inline: 18px; border: 0; border-r
 .copy button:focus-visible { outline-offset: -3px; }
 .copy-status { min-height: 1.7em; margin-top: 8px; }
 .badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; list-style: none; }
-.badges a { display: inline-flex; align-items: center; gap: .35em; min-height: 40px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--code-bg); box-shadow: var(--shadow); color: var(--code-word); font-size: var(--text-small); font-weight: 700; text-decoration: none; }
+.badges a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--code-bg); box-shadow: var(--shadow); color: var(--code-word); font-size: var(--text-small); font-weight: 700; text-decoration: none; }
 .badges span { color: var(--code-name); }
 .tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
 .tabs button { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -237,7 +238,7 @@ footer { padding-block: 28px; }
 @media (max-width: 600px) {
   .hero { padding-top: 24px; }
   .lead, #install { margin-top: 16px; }
-  #install .pair { gap: 12px; }
+  #install .pair { gap: 16px; }
   .demo { padding: 14px; border-radius: 28px; }
   .demo pre { padding: 16px 12px; font-size: .78rem; }
   dialog pre { padding-inline: 12px; }
