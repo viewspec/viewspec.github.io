@@ -132,6 +132,18 @@ test("both pages link to GitHub with a star button and to the packages with badg
   }
 });
 
+test("each footer links the contributing guide and code of conduct in its language", () => {
+  const blob = "https://github.com/viewspec/viewspec/blob/main";
+  const expected = {
+    en: [["Contribute", `${blob}/CONTRIBUTING.md`], ["Code of conduct", `${blob}/CODE_OF_CONDUCT.md`]],
+    ko: [["기여하기", `${blob}/docs/ko/community/contributing.md`], ["행동 강령", `${blob}/docs/ko/community/code-of-conduct.md`]],
+  };
+  for (const { language, html } of pages) {
+    const footer = links(html.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
+    for (const [name, href] of expected[language]) assert.equal(footer.find((link) => link.name === name)?.href, href, `${language} ${name}`);
+  }
+});
+
 test("each example opens a full-size drawing and marks its words once", () => {
   const { html } = pages[0];
   const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);

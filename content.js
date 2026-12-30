@@ -105,8 +105,8 @@ export const content = {
     },
     links: [
       [repo, "GitHub"],
-      [`${blob}/docs/community/contributing.md`, "Contribute"],
-      [`${blob}/.github/CODE_OF_CONDUCT.md`, "Code of conduct"],
+      [`${blob}/CONTRIBUTING.md`, "Contribute"],
+      [`${blob}/CODE_OF_CONDUCT.md`, "Code of conduct"],
       [`${blob}/docs/community/security.md`, "Security"],
       [`${blob}/CHANGELOG.md`, "Changelog"],
     ],
