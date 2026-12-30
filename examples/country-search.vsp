@@ -1,7 +1,5 @@
 screen "Country Search"
 
-uses "./country-search.vl"
-
 resource Countries
 
 state

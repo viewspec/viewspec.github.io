@@ -1,7 +1,5 @@
 screen "Documentation"
 
-uses "./documentation.vl"
-
 state
   currentSection: text
 

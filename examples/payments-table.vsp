@@ -1,7 +1,5 @@
 screen "Payments Table"
 
-uses "./payments-table.vl"
-
 resource Payments
 
 show each item in Payments like the samples in "Payments"
