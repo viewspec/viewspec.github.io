@@ -177,7 +177,7 @@ ${files.map(file).join("\n")}
   });
   document.querySelector(".controls").hidden = false;${layouts ? `
   const toggle = document.querySelector(".layout");
-  let narrow = false;
+  let narrow = matchMedia("(max-width: 40em)").matches;
   const show = () => {
     toggle.textContent = narrow ? ${JSON.stringify(text.wide)} : ${JSON.stringify(text.narrow)};
     document.querySelector(".scroller").classList.toggle("narrow", narrow);

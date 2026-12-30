@@ -51,15 +51,26 @@ export default function Chat() {
   }, [messages]);
 
   useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
     let sent = 0;
-    const timer = setInterval(() => {
-      const next = { id: 100 + sent, text: incoming[sent] };
-      sent += 1;
-      if (sent === incoming.length) clearInterval(timer);
-      follow.current = scroller.current !== null && fromEnd(scroller.current) <= 2;
-      setMessages((last) => [...last, next]);
-    }, 4000);
-    return () => clearInterval(timer);
+    let timer: number | undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      timer = window.setInterval(() => {
+        const next = { id: 100 + sent, text: incoming[sent] };
+        sent += 1;
+        if (sent === incoming.length) clearInterval(timer);
+        follow.current = fromEnd(node) <= 2;
+        setMessages((last) => [...last, next]);
+      }, 4000);
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      clearInterval(timer);
+    };
   }, []);
 
   const onScroll = () => {

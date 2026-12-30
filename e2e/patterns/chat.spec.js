@@ -146,3 +146,24 @@ test('when "Messages" is scrolled to the start', async ({ page }) => {
   expect(loads, "earlier messages were loaded").toBeGreaterThan(0);
   expect(loads, "earlier messages run out").toBeLessThan(8);
 });
+
+test("on the example page, messages start to arrive only once the chat is on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 300 });
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+  await page.goto("/examples/patterns/chat/");
+  const items = messages(page.frameLocator("iframe"));
+  await expect(items.last()).toBeAttached();
+  await expect(page.locator("iframe")).not.toBeInViewport();
+  const before = await items.count();
+  await page.clock.runFor(16000);
+  await expect(items).toHaveCount(before);
+
+  await page.locator("iframe").scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(4000);
+      return items.count();
+    })
+    .toBeGreaterThan(before);
+});

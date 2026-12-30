@@ -86,7 +86,7 @@ export function header(language, path) {
   return `<a class="skip" href="#main">${page.skip}</a>
 <header class="top"><div class="wrap bar">
 <div class="id"><a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a><a class="version" href="${repo}/releases/tag/v${version}">v${version}</a></div>
-<nav>${page.nav.map(([href, text]) => `<a href="${path ? page.path : ""}${href}">${text}</a>`).join("")}<a class="solid" href="${repo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>${page.star}</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}${path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
+<nav>${page.nav.map(([href, text]) => `<a href="${path && href === "#examples" ? `${page.path}examples/` : `${path ? page.path : ""}${href}`}">${text}</a>`).join("")}<a class="solid" href="${repo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>${page.star}</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}${path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
 </div></header>`;
 }
 

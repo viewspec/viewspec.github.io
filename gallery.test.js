@@ -152,6 +152,15 @@ test("every new page is in the sitemap and names both languages, and no live scr
   assert.doesNotMatch(sitemap, /\/live\//);
 });
 
+test("the header's Examples link on every gallery page opens the list in its language", () => {
+  for (const [root, name] of [["/", "Examples"], ["/ko/", "예시"]]) {
+    for (const path of ["", ...withPage.map(({ id }) => `${id}/`)]) {
+      const header = read(`${root}examples/${path}index.html`).match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
+      assert.equal(links(header).find((link) => link.name === name)?.href, `${root}examples/`, `${root}examples/${path}`);
+    }
+  }
+});
+
 test("the first page's More examples link opens the list in its language", () => {
   for (const [root, name] of [["/", "More examples"], ["/ko/", "예시 더 보기"]]) {
     assert.equal(links(read(`${root}index.html`)).find((link) => link.name === name)?.href, `${root}examples/`, name);

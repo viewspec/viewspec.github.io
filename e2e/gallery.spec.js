@@ -18,6 +18,10 @@ function watchPaths(page) {
   return paths;
 }
 
+/** The widths of the live frame, of the room it has, and of what that room scrolls. */
+const frameSize = (page) =>
+  page.locator("iframe").evaluate((frame) => ({ frame: frame.clientWidth, room: frame.parentElement.clientWidth, content: frame.parentElement.scrollWidth }));
+
 const radio = (page, name) => page.getByRole("radio", { name, exact: true });
 const groupHeading = (page, name) => page.getByRole("heading", { level: 2, name, exact: true });
 const visibleCards = (page) => page.locator("article:visible");
@@ -181,7 +185,7 @@ test.describe("loading", () => {
       const entries = paths.filter((path) => /^\/live\/(assets\/)?(screens|patterns|components|cards)\//.test(path));
       expect([...new Set(entries)].sort()).toEqual([`/live/${id}/`, `/live/assets/${id}.js`].sort());
 
-      const result = page.getByRole("combobox", { name: "Result", exact: true });
+      const result = page.getByRole("combobox", { name: "Next action result", exact: true });
       if (exceptions.length === 0) return expect(result).toHaveCount(0);
       await expect(result).toHaveValue("");
       await expect(result.getByRole("option")).toHaveText(["Success", ...exceptions]);
@@ -196,7 +200,7 @@ test.describe("example page", () => {
     const screen = liveFrame(page, "Login");
     await screen.getByLabel("Email", { exact: true }).fill("mina@example.com");
     await screen.getByLabel("Password", { exact: true }).fill("Passw0rd!");
-    const result = page.getByRole("combobox", { name: "Result", exact: true });
+    const result = page.getByRole("combobox", { name: "Next action result", exact: true });
 
     await result.selectOption("unauthorized");
     await screen.getByRole("button", { name: "Login", exact: true }).click();
@@ -209,7 +213,7 @@ test.describe("example page", () => {
 
   test("the Korean page labels the Result choice in Korean", async ({ page }) => {
     await open(page, "/ko/examples/screens/login/");
-    const result = page.getByRole("combobox", { name: "결과", exact: true });
+    const result = page.getByRole("combobox", { name: "다음 동작의 결과", exact: true });
     await expect(result.getByRole("option")).toHaveText(["성공", ...example("screens/login").exceptions]);
   });
 
@@ -261,10 +265,11 @@ test.describe("example page", () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await open(page, `${root}examples/screens/orders/`);
       const screen = liveFrame(page, "Orders");
-      const frameWidth = () => page.locator("iframe").evaluate((frame) => frame.clientWidth);
       const file = (name) => page.getByText(name, { exact: true });
       const expectWide = async () => {
-        await expect.poll(frameWidth).toBe(900);
+        await expect.poll(async () => (await frameSize(page)).frame).toBeGreaterThanOrEqual(720);
+        const { frame, room, content } = await frameSize(page);
+        expect({ frame, content }, "the screen fills the frame and does not scroll").toEqual({ frame: room, content: room });
         await expect(screen.getByRole("table", { name: "Recent orders" })).toBeVisible();
         await expect(file("orders.vl")).toBeVisible();
         await expect(file("orders.mobile.vl")).toBeHidden();
@@ -273,7 +278,7 @@ test.describe("example page", () => {
 
       await expectWide();
       await page.getByRole("button", { name: narrow, exact: true }).click();
-      await expect.poll(frameWidth).toBe(390);
+      await expect.poll(async () => (await frameSize(page)).frame).toBe(390);
       await expect(screen.getByRole("button", { name: "Filters", exact: true })).toBeVisible();
       await expect(file("orders.mobile.vl")).toBeVisible();
       await expect(file("orders.vl")).toBeHidden();
@@ -281,6 +286,46 @@ test.describe("example page", () => {
 
       await page.getByRole("button", { name: wide, exact: true }).click();
       await expectWide();
+    });
+  }
+
+  for (const width of [375, 640]) {
+    test(`at ${width}px the orders page starts narrow, at 390px or the frame width when smaller`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, "/examples/screens/orders/");
+      await expect(page.getByRole("button", { name: "Wide layout", exact: true })).toBeVisible();
+      await expect(page.getByText("orders.mobile.vl", { exact: true })).toBeVisible();
+      await expect(page.getByText("orders.vl", { exact: true })).toBeHidden();
+      const { frame, room, content } = await frameSize(page);
+      expect({ frame, content }).toEqual({ frame: Math.min(390, room), content: room });
+    });
+  }
+
+  test("at 641px the orders page starts wide, and the 720px screen scrolls sideways in its frame", async ({ page }) => {
+    await page.setViewportSize({ width: 641, height: 800 });
+    await open(page, "/examples/screens/orders/");
+    await expect(page.getByRole("button", { name: "Narrow layout", exact: true })).toBeVisible();
+    const { frame, room, content } = await frameSize(page);
+    expect(room).toBeLessThan(720);
+    expect({ frame, content }).toEqual({ frame: 720, content: 720 });
+  });
+
+  test("at 1280x860 the message composer's field is inside the first view", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await open(page, "/examples/patterns/message-composer/");
+    const field = liveFrame(page, "Message Composer").getByRole("textbox", { name: "Message", exact: true });
+    await expect(field).toBeInViewport({ ratio: 1 });
+  });
+
+  for (const [height, moved, does] of [[703, 100, "scrolls away with the page"], [704, 0, "stays in place"]]) {
+    test(`in a ${height}px tall window the screen column ${does}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height });
+      await open(page, "/examples/screens/orders/");
+      const top = async (scroll) => {
+        await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), scroll);
+        return (await page.locator("iframe").boundingBox()).y;
+      };
+      expect(Math.round((await top(500)) - (await top(600))), "moved by 100px of scrolling").toBe(moved);
     });
   }
 });

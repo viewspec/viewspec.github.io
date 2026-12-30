@@ -10,6 +10,10 @@ export function chosenResult(): string {
   return select?.value ?? new URLSearchParams(location.search).get("result") ?? "";
 }
 
+const reveal = (node: HTMLElement | null) => {
+  node?.scrollIntoView({ block: "nearest", behavior: "instant" });
+};
+
 /**
  * One `.vsp` action. `exceptions` maps each exception name to its `message`.
  * `run(success)` calls `success` unless one of them is chosen; then `alert` holds its message.
@@ -27,7 +31,7 @@ export function useAction(exceptions: Record<string, string> = {}) {
     }
   };
   const alert = failure && (
-    <Alert key={failure.attempt} variant="destructive">
+    <Alert key={failure.attempt} ref={reveal} variant="destructive">
       <AlertDescription>{failure.message}</AlertDescription>
     </Alert>
   );

@@ -39,6 +39,13 @@ test.describe("create-product", () => {
     await expectAccessibleAt320(page);
   });
 
+  test("a failure alert is scrolled into view in a short window", async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 320 });
+    await openScreen(page, "screens/create-product", "?result=network");
+    await submit(page);
+    await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+  });
+
   test("stores and sends nothing that was typed", async ({ page }) => {
     const expectPrivate = await watchPrivacy(page);
     await submit(page);

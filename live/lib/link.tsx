@@ -8,7 +8,7 @@ export function TransitionLink({ to, children }: { to: string; children: ReactNo
   return (
     <a
       href="#"
-      className={buttonVariants({ variant: "link" })}
+      className={buttonVariants({ variant: "link", className: "underline" })}
       onClick={(event) => {
         event.preventDefault();
         transition(to);
