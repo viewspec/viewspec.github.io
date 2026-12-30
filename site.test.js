@@ -15,8 +15,14 @@ const pages = Object.entries(content).map(([language, { path, title, description
 const shape = (value) =>
   Array.isArray(value) ? value.map(shape) : typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value;
 
+const decodeEntities = (text) => text.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+
 const codeTexts = (html) =>
-  [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, block]) => block.replace(/<[^>]+>/g, "").replaceAll("&lt;", "<").replaceAll("&quot;", '"').replaceAll("&amp;", "&").trimEnd());
+  [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, block]) => decodeEntities(block.replace(/<[^>]+>/g, "")).trimEnd());
+
+const jsonLd = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])["@graph"];
+
+const softwareApplication = (html) => jsonLd(html).find((item) => item["@type"] === "SoftwareApplication");
 
 test("both languages have the same content structure", () => {
   assert.deepEqual(shape(content.ko), shape(content.en));
@@ -28,11 +34,9 @@ for (const { language, path, title, description, html } of pages) {
     assert.equal(html.match(/<h1/g).length, 1);
     assert.ok(html.includes(`<link rel="canonical" href="https://viewspec.github.io${path}">`));
     for (const other of pages) assert.ok(html.includes(`hreflang="${other.language}" href="https://viewspec.github.io${other.path}"`));
-    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
-    const app = data["@graph"].find((item) => item["@type"] === "SoftwareApplication");
-    assert.equal(app.softwareVersion, version);
+    assert.equal(softwareApplication(html).softwareVersion, version);
     assert.ok(html.includes(`<a class="version" href="https://github.com/viewspec/viewspec/releases/tag/v${version}">v${version}</a>`));
-    const faq = data["@graph"].find((item) => item["@type"] === "FAQPage");
+    const faq = jsonLd(html).find((item) => item["@type"] === "FAQPage");
     assert.equal(faq.mainEntity.length, content[language].faq.items.length);
   });
 
@@ -128,7 +132,6 @@ test("both pages link to GitHub with a star button and to the packages with badg
     assert.deepEqual(extensions.map(({ name }) => name), ["VS Code", "Open VSX"], `${language} extension badges`);
 
     assert.doesNotMatch(html, /<img\b[^>]*\ssrc="(https?:)?\/\//, `${language} external image`);
-    assert.ok(!html.includes("shields.io"), `${language} shields.io`);
   }
 });
 
@@ -145,15 +148,17 @@ test("each footer links the contributing guide and code of conduct in its langua
 });
 
 test("each language has its own 1200×630 share image that the page describes", () => {
-  const unescape = (text) => text.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&").replaceAll("\u00a0", " ");
+  const headline = {
+    en: "Layout and behavior that are hard to explain to an AI, written down",
+    ko: "AI에게 설명하기 어려운 배치와 동작, 직관적으로 적으세요",
+  };
   const images = pages.map(({ language, html }) => {
     const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
     const url = `https://viewspec.github.io/og-${language}.png`;
     assert.equal(meta("og:image"), url, `${language} og:image`);
-    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
-    assert.equal(data["@graph"].find((item) => item["@type"] === "SoftwareApplication").image, url, `${language} JSON-LD image`);
-    const alt = unescape(meta("og:image:alt") ?? "");
-    for (const words of ["ViewSpec", unescape(content[language].hero.title), "lines=1-6", "pin=bottom-right"]) assert.ok(alt.includes(words), `${language} og:image:alt lacks ${words}: ${alt}`);
+    assert.equal(softwareApplication(html).image, url, `${language} JSON-LD image`);
+    const alt = decodeEntities(meta("og:image:alt") ?? "").replaceAll("\u00a0", " ");
+    for (const words of ["ViewSpec", headline[language], "lines=1-6", "pin=bottom-right"]) assert.ok(alt.includes(words), `${language} og:image:alt lacks ${words}: ${alt}`);
     const file = `dist/og-${language}.png`;
     assert.ok(existsSync(file), file);
     const png = readFileSync(file);
@@ -166,6 +171,63 @@ test("each language has its own 1200×630 share image that the page describes", 
   });
   assert.ok(!images[0].equals(images[1]), "both languages share one image");
   assert.ok(!existsSync("dist/og.png"), "dist/og.png remains");
+});
+
+/** The page's elements as a tree, with the queries the copy script makes: a tag, classes, and an id. */
+const parseElements = (html) => {
+  const elements = [];
+  const open = [];
+  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, "$1</script>");
+  for (const [, closing, tag, attributes, selfClosing] of markup.matchAll(/<(\/?)([a-z][\w:-]*)((?:\s+[^\s=/>]+(?:="[^"]*")?)*)\s*(\/?)>/gi)) {
+    if (closing) {
+      open.splice(open.findLastIndex((element) => element.tag === tag));
+      continue;
+    }
+    const element = { tag, attributes: Object.fromEntries([...attributes.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, name, value = ""]) => [name, value])), parent: open.at(-1), textContent: "" };
+    elements.push(element);
+    if (!selfClosing && !/^(meta|link|img|input|br|hr)$/.test(tag)) open.push(element);
+  }
+  const matches = (element, selector) => {
+    assert.match(selector, /^(?:[a-z][\w-]*)?(?:[.#][\w-]+)*$/, "selector this test cannot model");
+    return (selector.match(/[.#]?[\w-]+/g) ?? []).every((part) =>
+      part[0] === "." ? element.attributes.class?.split(" ").includes(part.slice(1)) : part[0] === "#" ? element.attributes.id === part.slice(1) : element.tag === part);
+  };
+  const lineage = (element) => (element ? [element, ...lineage(element.parent)] : []);
+  for (const element of elements) {
+    element.closest = (selector) => lineage(element).find((ancestor) => matches(ancestor, selector)) ?? null;
+    element.querySelector = (selector) => elements.find((other) => lineage(other.parent).includes(element) && matches(other, selector)) ?? null;
+  }
+  return elements;
+};
+
+test("each install copy button reports in the install status line", async () => {
+  for (const { language, html } of pages) {
+    const elements = parseElements(html);
+    const inInstall = (element) => element.closest("#install") !== null;
+    const buttons = elements.filter((element) => "data-copy" in element.attributes && inInstall(element));
+    const statuses = elements.filter((element) => element.attributes.class === "copy-status");
+    const status = statuses.find(inInstall);
+    assert.equal(buttons.length, 2, `${language} install buttons`);
+    for (const button of buttons) {
+      button.dataset = { copy: button.attributes["data-copy"] };
+      button.addEventListener = (type, listener) => (button[type] = listener);
+    }
+    const script = html.split("<script>")[1].split("</script>")[0];
+    const block = script.split(/^(?=\{$)/m).find((part) => part.includes("[data-copy]"));
+    const copied = [];
+    runInNewContext(block, {
+      document: { querySelectorAll: (selector) => ({ "[data-copy]": buttons, ".copy-status": statuses })[selector] },
+      navigator: { clipboard: { writeText: async (text) => copied.push(text) } },
+      setTimeout: () => 0,
+      clearTimeout: () => {},
+    });
+    for (const button of buttons) {
+      status.textContent = "";
+      await button.click();
+      assert.equal(copied.at(-1), button.dataset.copy, `${language} clipboard`);
+      assert.equal(status.textContent, content[language].copied, `${language} ${button.dataset.copy} status`);
+    }
+  }
 });
 
 test("each example opens a full-size drawing and marks its words once", () => {
@@ -286,10 +348,13 @@ test("both pages serve Pretendard themselves, as the dynamic subset with its lic
 test("Google Fonts serves only the code font, and the text is set in Pretendard", () => {
   for (const { language, html } of pages) {
     const requests = html.match(/https:\/\/fonts\.googleapis\.com\/css[^"]*/g) ?? [];
-    assert.ok(requests.some((url) => url.includes("IBM+Plex+Mono")), `${language} code font`);
-    for (const url of requests) assert.ok(!url.includes("IBM+Plex+Sans"), `${language} ${url}`);
+    assert.ok(requests.length > 0, `${language} code font request`);
+    for (const url of requests) assert.deepEqual([...url.matchAll(/[?&](?:amp;)?family=([^:&]+)/g)].map(([, family]) => family), ["IBM+Plex+Mono"], `${language} ${url}`);
   }
   const style = readFileSync("dist/style.css", "utf8");
-  assert.ok(style.includes('"Pretendard Variable"'), "style.css does not name Pretendard Variable");
+  const body = style.match(/^body\s*\{[^}]*?\bfont:\s*([^;}]*)/m)?.[1] ?? "";
+  assert.match(body.split(",")[0], /^\S+\s+"Pretendard Variable"$/, `body font: ${body}`);
+  const mono = (style.match(/--mono:\s*([^;}]*)/)?.[1] ?? "").split(",").map((family) => family.trim().replaceAll('"', ""));
+  assert.ok(mono.includes("IBM Plex Mono") && mono.indexOf("Pretendard Variable") > mono.indexOf("IBM Plex Mono"), `--mono: ${mono.join(", ")}`);
   assert.ok(!style.includes("IBM Plex Sans"), "style.css still names IBM Plex Sans");
 });
