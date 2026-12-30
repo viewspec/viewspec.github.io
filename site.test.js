@@ -90,6 +90,7 @@ test("both pages offer the two install commands in the hero, between the lead an
     assert.ok(heading !== -1 && heading < lead && lead < install && install < demo, `${language} order: h1 ${heading}, lead ${lead}, #install ${install}, demo ${demo}`);
     const block = elementById(hero, "install");
     assert.ok(install + block.length <= demo, `${language} #install holds the demo`);
+    assert.equal(block.match(/^<[^>]*\saria-label="([^"]*)"/)?.[1], { en: "Install", ko: "설치" }[language], `${language} #install name`);
     assert.deepEqual([...block.matchAll(/<button\b[^>]*\sdata-copy="([^"]*)"/g)].map(([, command]) => command), commands, `${language} copy buttons`);
     const statuses = (block.match(/<[a-z][^>]*>/g) ?? []).filter((tag) => /\sclass="copy-status"/.test(tag) && /\srole="status"/.test(tag));
     assert.equal(statuses.length, 1, `${language} copy status`);
@@ -173,50 +174,24 @@ test("each language has its own 1200×630 share image that the page describes", 
   assert.ok(!existsSync("dist/og.png"), "dist/og.png remains");
 });
 
-/** The page's elements as a tree, with the queries the copy script makes: a tag, classes, and an id. */
-const parseElements = (html) => {
-  const elements = [];
-  const open = [];
-  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, "$1</script>");
-  for (const [, closing, tag, attributes, selfClosing] of markup.matchAll(/<(\/?)([a-z][\w:-]*)((?:\s+[^\s=/>]+(?:="[^"]*")?)*)\s*(\/?)>/gi)) {
-    if (closing) {
-      open.splice(open.findLastIndex((element) => element.tag === tag));
-      continue;
-    }
-    const element = { tag, attributes: Object.fromEntries([...attributes.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, name, value = ""]) => [name, value])), parent: open.at(-1), textContent: "" };
-    elements.push(element);
-    if (!selfClosing && !/^(meta|link|img|input|br|hr)$/.test(tag)) open.push(element);
-  }
-  const matches = (element, selector) => {
-    assert.match(selector, /^(?:[a-z][\w-]*)?(?:[.#][\w-]+)*$/, "selector this test cannot model");
-    return (selector.match(/[.#]?[\w-]+/g) ?? []).every((part) =>
-      part[0] === "." ? element.attributes.class?.split(" ").includes(part.slice(1)) : part[0] === "#" ? element.attributes.id === part.slice(1) : element.tag === part);
-  };
-  const lineage = (element) => (element ? [element, ...lineage(element.parent)] : []);
-  for (const element of elements) {
-    element.closest = (selector) => lineage(element).find((ancestor) => matches(ancestor, selector)) ?? null;
-    element.querySelector = (selector) => elements.find((other) => lineage(other.parent).includes(element) && matches(other, selector)) ?? null;
-  }
-  return elements;
-};
-
 test("each install copy button reports in the install status line", async () => {
   for (const { language, html } of pages) {
-    const elements = parseElements(html);
-    const inInstall = (element) => element.closest("#install") !== null;
-    const buttons = elements.filter((element) => "data-copy" in element.attributes && inInstall(element));
-    const statuses = elements.filter((element) => element.attributes.class === "copy-status");
-    const status = statuses.find(inInstall);
-    assert.equal(buttons.length, 2, `${language} install buttons`);
-    for (const button of buttons) {
-      button.dataset = { copy: button.attributes["data-copy"] };
+    const block = elementById(html, "install");
+    const tag = block.match(/^<([\w-]+)/)[1];
+    assert.match(block, /\sclass="copy-status"/, `${language} install status line`);
+    const status = { textContent: "" };
+    const section = { querySelector: (selector) => (selector === ".copy-status" ? status : null) };
+    const buttons = [...block.matchAll(/\sdata-copy="([^"]*)"/g)].map(([, copy]) => {
+      const button = { dataset: { copy }, closest: (selector) => (selector === "#install" || selector === tag ? section : null) };
       button.addEventListener = (type, listener) => (button[type] = listener);
-    }
+      return button;
+    });
+    assert.equal(buttons.length, 2, `${language} install buttons`);
     const script = html.split("<script>")[1].split("</script>")[0];
-    const block = script.split(/^(?=\{$)/m).find((part) => part.includes("[data-copy]"));
+    const handler = script.split(/^(?=\{$)/m).find((part) => part.includes("[data-copy]"));
     const copied = [];
-    runInNewContext(block, {
-      document: { querySelectorAll: (selector) => ({ "[data-copy]": buttons, ".copy-status": statuses })[selector] },
+    runInNewContext(handler, {
+      document: { querySelectorAll: (selector) => ({ "[data-copy]": buttons, ".copy-status": [status] })[selector] },
       navigator: { clipboard: { writeText: async (text) => copied.push(text) } },
       setTimeout: () => 0,
       clearTimeout: () => {},
