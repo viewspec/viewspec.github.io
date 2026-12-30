@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { test } from "node:test";
+import { build as bundle } from "esbuild";
 import { examples, languages, repo, version, withPage } from "./e2e/gallery.js";
 
 const site = "https://viewspec.github.io";
@@ -128,6 +129,61 @@ test("the notices name shadcn/ui and its MIT license, and every new page links t
       assert.equal(links(footer).find((link) => link.name === name)?.href, "/third-party-notices.txt", `${root}examples/${path}`);
     }
   }
+});
+
+/** The packages whose code or CSS the live screens ship, found by bundling them apart from `live.js`. */
+async function shippedPackages() {
+  const { metafile } = await bundle({
+    entryPoints: [...withPage.map(({ id }) => `live/${id}.tsx`), "live/lib/mount.tsx"],
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    minify: true,
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    outdir: join(work, "metafile"),
+    write: false,
+    metafile: true,
+    logLevel: "error",
+  });
+  const code = Object.values(metafile.outputs)
+    .flatMap(({ inputs }) => Object.entries(inputs))
+    .filter(([, { bytesInOutput }]) => bytesInOutput > 0)
+    .map(([path]) => [...path.matchAll(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g)].at(-1)?.[1]);
+  const styles = readdirSync("live", { recursive: true })
+    .filter((file) => file.endsWith(".css"))
+    .flatMap((file) => [...readFileSync(join("live", file), "utf8").matchAll(/^@import "([^."][^"]*)"/gm)].map(([, name]) => name));
+  return sorted(new Set([...code, ...styles].filter(Boolean)));
+}
+
+/** The folder of an installed package, direct or not. */
+function packageFolder(name) {
+  const direct = join("node_modules", name);
+  if (existsSync(direct)) return direct;
+  const prefix = `${name.replace("/", "+")}@`;
+  const stored = readdirSync("node_modules/.pnpm").find((folder) => folder.startsWith(prefix));
+  return join("node_modules/.pnpm", stored, "node_modules", name);
+}
+
+test("the notices name each package the live screens ship, with its license and license text", async () => {
+  const names = await shippedPackages();
+  for (const known of ["react", "react-dom", "@base-ui/react", "@floating-ui/dom", "tailwindcss", "tw-animate-css"]) {
+    assert.ok(names.includes(known), `${known} is not found in the bundle`);
+  }
+  const flat = (text) => text.replace(/\s+/g, " ").trim();
+  const notices = read("/third-party-notices.txt");
+  const paragraphs = notices.split(/\n\s*\n/);
+  const missing = names.flatMap((name) => {
+    const folder = packageFolder(name);
+    const { license } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+    const file = readdirSync(folder).find((entry) => /^licen[cs]e/i.test(entry));
+    const named = new RegExp(`(?<![\\w@/-])${name}(?![\\w/-])`);
+    return [
+      ...(paragraphs.some((paragraph) => named.test(paragraph) && paragraph.includes(license)) ? [] : [`${name}: not named with ${license}`]),
+      ...(flat(notices).includes(flat(readFileSync(join(folder, file), "utf8"))) ? [] : [`${name}: license text`]),
+    ];
+  });
+  assert.deepEqual(missing, []);
 });
 
 test("every new page is in the sitemap and names both languages, and no live screen is in it", () => {

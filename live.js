@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseViewLayout } from "@viewspec/core";
 import { build } from "esbuild";
 import { escape } from "./page.js";
@@ -29,10 +29,28 @@ const entries = {
 const title = (example) => parseViewLayout(readFileSync(`examples/${example}.vl`, "utf8")).nodes
   .find((node) => node.keyword === "screen").tokens[0].quoted;
 
+/** shadcn/ui's notice, then the name, license id, and license text of every package in the bundle or imported by `live/styles.css`. */
+function notices(metafile) {
+  const bundled = Object.values(metafile.outputs)
+    .flatMap(({ inputs }) => Object.entries(inputs))
+    .filter(([, { bytesInOutput }]) => bytesInOutput > 0)
+    .map(([path]) => path.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0]);
+  const styles = [...readFileSync("live/styles.css", "utf8").matchAll(/^@import "((?:@[^/"]+\/)?[^./"][^/"]*)/gm)]
+    .map(([, name]) => `node_modules/${name}`);
+  const packages = [...new Set([...bundled, ...styles].filter(Boolean))].sort().map((folder) => {
+    const { name, version, license } = JSON.parse(readFileSync(`${folder}/package.json`, "utf8"));
+    const file = readdirSync(folder).find((entry) => /^licen[cs]e/i.test(entry));
+    if (!license || !file) throw new Error(`${name}@${version} ships in dist/live/ without a license id and a license file`);
+    return `${name} ${version} (${license})\n\n${readFileSync(`${folder}/${file}`, "utf8").trim()}\n`;
+  });
+  return [readFileSync("live/ui/LICENSE.md", "utf8"), ...packages].join(`\n${"-".repeat(72)}\n\n`);
+}
+
 /** Writes the live screens to `dist/live/`, with their shared scripts and one stylesheet. */
 export async function buildLive() {
   const examples = screens();
-  await build({
+  const { metafile } = await build({
+    metafile: true,
     entryPoints: examples.map((example) => ({ in: `live:${example}`, out: example })),
     outdir: "dist/live/assets",
     bundle: true,
@@ -70,5 +88,5 @@ export async function buildLive() {
 </html>
 `);
   }
-  cpSync("live/ui/LICENSE.md", "dist/third-party-notices.txt");
+  writeFileSync("dist/third-party-notices.txt", notices(metafile));
 }
