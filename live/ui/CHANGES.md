@@ -21,3 +21,18 @@ These packages ship without a license file.
 - `embla-carousel`, `embla-carousel-react`, `embla-carousel-reactive-utils` 8.5.2: <https://raw.githubusercontent.com/davidjerleke/embla-carousel/v8.5.2/LICENSE>
 - `@hugeicons/core-free-icons` 1.2.1: `LICENSE.md` of the same package at 4.5.2, <https://registry.npmjs.org/@hugeicons/core-free-icons/-/core-free-icons-4.5.2.tgz>
 - `@ai-sdk/provider-utils` 5.0.99: <https://raw.githubusercontent.com/vercel/ai/%40ai-sdk%2Fprovider-utils%405.0.99/LICENSE>
+
+## Changes to each demo (`live/components/`, `live/cards/`)
+
+The components are the `base` demos named like the example, except `drawer` and `toast` (the `radix` `drawer-demo` and `sonner-demo`) and `direction` (`base/card-rtl`). The cards are `app/(app)/(root)/cards/` (`distribute-track` is `empty-distribute-track`). Every file imports from `../ui/`, exports `word`, and renders the demo inside a wrapper that centers it. Cards, and demos from `base-rhea`, export `style = "rhea"`. A file not named here has no other change.
+
+- `aspect-ratio`: `next/image` is `<img>`; the photo is our drawing.
+- `attachment`: the photos are our drawing.
+- `avatar`, `message`, `sidebar`: the avatars are our drawings.
+- `breadcrumb`: an unused `next/link` import is gone.
+- `chart`: base `card` and `chart` instead of `new-york-v4`.
+- `navigation-menu`: `next/link` is `<a>`; a docs link opens the "Next screen" page; the first panel is no wider than the frame.
+- `popover`: the popup is no wider than the room it has.
+- `questionnaire`, `toast`: render the `Toaster`.
+- `collapsible`, `data-table`, `input`, `message-scroller`, `skeleton`, `tabs`, `ui-elements`: a wrapper gives the width, or lets a wider demo scroll sideways.
+- `contribution-history`, `dividend-income`: the chart and the "Savings Plan" card show at every width; upstream hides them below a breakpoint that a frame never reaches.
