@@ -8,6 +8,7 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "isolatedModules": true,
+    "skipLibCheck": true,
     "types": []
   },
   "include": ["live"]

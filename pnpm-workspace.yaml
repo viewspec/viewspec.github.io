@@ -3,3 +3,9 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - "@viewspec/*"
+patchedDependencies:
+  '@ai-sdk/provider-utils@5.0.99': patches/@ai-sdk__provider-utils@5.0.99.patch
+  '@hugeicons/core-free-icons@1.2.1': patches/@hugeicons__core-free-icons@1.2.1.patch
+  embla-carousel-react@8.5.2: patches/embla-carousel-react@8.5.2.patch
+  embla-carousel-reactive-utils@8.5.2: patches/embla-carousel-reactive-utils@8.5.2.patch
+  embla-carousel@8.5.2: patches/embla-carousel@8.5.2.patch

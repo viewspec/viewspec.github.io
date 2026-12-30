@@ -30,6 +30,9 @@ const entries = {
 const title = (example) => parseViewLayout(readFileSync(`examples/${example}.vl`, "utf8")).nodes
   .find((node) => node.keyword === "screen").tokens[0].quoted;
 
+/** The shadcn/ui style a screen asks for with `export const style = "...";`. */
+const style = (example) => readFileSync(`live/${example}.tsx`, "utf8").match(/^export const style = "(.*)";$/m)?.[1] ?? "nova";
+
 /** shadcn/ui's notice, then the name, license id, and license text of every package in the bundle or imported by `live/styles.css`. */
 function notices(metafile) {
   const bundled = Object.values(metafile.outputs)
@@ -47,7 +50,7 @@ function notices(metafile) {
   return [readFileSync("live/ui/LICENSE.md", "utf8"), ...packages].join(`\n${"-".repeat(72)}\n\n`);
 }
 
-/** Writes the live screens to `dist/live/`, with their shared scripts and one stylesheet. */
+/** Writes the live screens to `dist/live/`, with their shared scripts and one stylesheet per shadcn/ui style. */
 export async function buildLive() {
   const examples = screens();
   const { metafile } = await build({
@@ -64,15 +67,17 @@ export async function buildLive() {
     plugins: [entries],
     logLevel: "warning",
   });
-  execFileSync(
-    process.execPath,
-    ["node_modules/@tailwindcss/cli/dist/index.mjs", "-i", "live/styles.css", "-o", "dist/live/assets/live.css", "--minify"],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
+  for (const name of ["nova", "rhea"]) {
+    execFileSync(
+      process.execPath,
+      ["node_modules/@tailwindcss/cli/dist/index.mjs", "-i", `live/${name}.css`, "-o", `dist/live/assets/live-${name}.css`, "--minify"],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+  }
   for (const example of examples) {
     mkdirSync(`dist/live/${example}`, { recursive: true });
     writeFileSync(`dist/live/${example}/index.html`, `<!doctype html>
-<html lang="en" class="style-nova">
+<html lang="en" class="style-${style(example)}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -80,7 +85,7 @@ export async function buildLive() {
 <meta name="robots" content="noindex">
 <title>${escape(title(example))}</title>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/live/assets/live.css">
+<link rel="stylesheet" href="/live/assets/live-${style(example)}.css">
 <script type="module" src="/live/assets/${example}.js"></script>
 </head>
 <body>
