@@ -144,6 +144,30 @@ test("each footer links the contributing guide and code of conduct in its langua
   }
 });
 
+test("each language has its own 1200×630 share image that the page describes", () => {
+  const unescape = (text) => text.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&").replaceAll("\u00a0", " ");
+  const images = pages.map(({ language, html }) => {
+    const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
+    const url = `https://viewspec.github.io/og-${language}.png`;
+    assert.equal(meta("og:image"), url, `${language} og:image`);
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(data["@graph"].find((item) => item["@type"] === "SoftwareApplication").image, url, `${language} JSON-LD image`);
+    const alt = unescape(meta("og:image:alt") ?? "");
+    for (const words of ["ViewSpec", unescape(content[language].hero.title), "lines=1-6", "pin=bottom-right"]) assert.ok(alt.includes(words), `${language} og:image:alt lacks ${words}: ${alt}`);
+    const file = `dist/og-${language}.png`;
+    assert.ok(existsSync(file), file);
+    const png = readFileSync(file);
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${file} signature`);
+    assert.equal(png.toString("latin1", 12, 16), "IHDR", `${file} header`);
+    const size = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    assert.deepEqual(size, [1200, 630], `${file} size`);
+    assert.deepEqual([meta("og:image:width"), meta("og:image:height")], size.map(String), `${language} declared size`);
+    return png;
+  });
+  assert.ok(!images[0].equals(images[1]), "both languages share one image");
+  assert.ok(!existsSync("dist/og.png"), "dist/og.png remains");
+});
+
 test("each example opens a full-size drawing and marks its words once", () => {
   const { html } = pages[0];
   const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g);

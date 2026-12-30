@@ -81,7 +81,7 @@ function render(language) {
         name: "ViewSpec",
         description: page.description,
         url,
-        image: `${site}/og.png`,
+        image: `${site}/og-${language}.png`,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "macOS, Linux, Windows",
         softwareVersion: version,
@@ -114,10 +114,10 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <meta property="og:description" content="${escape(page.description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${language === "ko" ? "ko_KR" : "en_US"}">
-<meta property="og:image" content="${site}/og.png">
+<meta property="og:image" content="${site}/og-${language}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViewSpec: pin=bottom-right">
+<meta property="og:image:alt" content="${escape(`ViewSpec: ${hero.title.replaceAll("\u00a0", " ")}. TextArea "Message" lines=1-6, Button "Send" pin=bottom-right`)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
