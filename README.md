@@ -16,7 +16,7 @@ The website of [ViewSpec](https://github.com/viewspec/viewspec), in English and 
 
 Add one file, `live/<group>/<name>.tsx`, named like the example in `examples/`. It exports the screen as `default`, `word` (a word from its `.vl` or `.vsp`, shown on its card), and `extraData = true` when it holds more data than the sample. The example then gets its page and leaves the "not here yet" list.
 
-`pnpm test` also expects `e2e/<group>/<name>.spec.js`, with one test title for each line of the `.vsp` file.
+`pnpm test` also expects `e2e/<group>/<name>.spec.js`, where a test title names each `when`, `show`, and `disable` line, validation rule, and action result of the `.vsp` file, such as `email validation required`. `lines.test.js` lists the ones that are missing.
 
 The components in `live/ui/` are copied from [shadcn/ui](https://github.com/shadcn-ui/ui) at commit `b37b8de86abf8da35698ac8a0249118959330ed6` (MIT, see `live/ui/LICENSE.md`).
 
