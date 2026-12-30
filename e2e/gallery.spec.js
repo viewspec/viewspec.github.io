@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { examples, languages, withPage } from "./gallery.js";
+import { expectAccessibleAt, openScreen } from "./screen.js";
 
 const example = (id) => examples.find((item) => item.id === id);
 
@@ -147,12 +148,20 @@ test.describe("layout", () => {
           await page.setViewportSize({ width, height: 720 });
           const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
           expect.soft(scrollWidth, `page width at ${width}px in ${colorScheme}`).toBeLessThanOrEqual(width);
-          if (width !== (colorScheme === "light" ? 320 : 1280)) continue;
           const { violations } = await new AxeBuilder({ page }).options({ iframes: false }).analyze();
           const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
           expect.soft(found, `axe at ${width}px in ${colorScheme}`).toEqual([]);
         }
       }
+    });
+  }
+
+  /** 320px is covered by each screen's own spec, in the states that it opens. */
+  for (const { id } of withPage) {
+    test(`/live/${id}/ does not overflow and has no axe violation at 375, 768, and 1280px`, async ({ page }) => {
+      await openScreen(page, id);
+      await expect(page.locator("#root > *").first()).toBeVisible();
+      for (const width of [375, 768, 1280]) await test.step(`at ${width}px`, () => expectAccessibleAt(page, width));
     });
   }
 
