@@ -97,6 +97,7 @@ export async function expectAccessibleAt(page, width) {
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running" || animation.effect.getComputedTiming().endTime === Infinity));
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect.soft(scrollWidth, `page width in ${colorScheme}`).toBeLessThanOrEqual(width);
     const { violations } = await new AxeBuilder({ page }).analyze();
