@@ -47,7 +47,7 @@ test.describe("product-list", () => {
     for (const name of Object.keys(names)) await expect(page.getByText(name, { exact: true })).toBeVisible();
     await expect(nothingFound(page)).toHaveCount(0);
     await page.getByRole("combobox", { name: "Category", exact: true }).click();
-    await expect(page.getByRole("option")).toHaveText(["Apparel", "Home", "Electronics"]);
+    await expect(page.getByRole("option")).toHaveText(["All", "Apparel", "Home", "Electronics"]);
   });
 
   test("fits 320px and has no axe violations in light and dark", async ({ page }) => {
@@ -86,6 +86,14 @@ test.describe("product-list", () => {
       await expectCards(page, prices);
     });
   }
+
+  test("shows every category again once All is applied", async ({ page }) => {
+    await expect(page.getByRole("combobox", { name: "Category", exact: true })).not.toHaveText(/All|Apparel|Home|Electronics/);
+    await apply(page, { category: "Home" });
+    await expectCards(page, ["$89.00", "$45.00"]);
+    await apply(page, { category: "All" });
+    await expectCards(page, all);
+  });
 
   test("keeps only the cards that match both the name and the category", async ({ page }) => {
     await apply(page, { text: "product", category: "Home" });

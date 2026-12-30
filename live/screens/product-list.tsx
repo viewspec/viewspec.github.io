@@ -61,7 +61,7 @@ export default function ProductList() {
   const search = applied.searchProducts.trim().toLowerCase();
   const shown = products.filter(
     (product) =>
-      product.name.toLowerCase().includes(search) && (!applied.category || product.category === applied.category),
+      product.name.toLowerCase().includes(search) && (["", "All", product.category].includes(applied.category)),
   );
 
   return (
@@ -74,7 +74,7 @@ export default function ProductList() {
             {({ input }) => <Input {...input} autoComplete="off" />}
           </FormField>
           <FormField form={form} name="category">
-            {(field) => <SelectControl field={field} options={["Apparel", "Home", "Electronics"]} />}
+            {(field) => <SelectControl field={field} options={["All", "Apparel", "Home", "Electronics"]} />}
           </FormField>
           <Button type="submit" className="self-start">
             Apply Filters
