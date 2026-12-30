@@ -142,6 +142,47 @@ test("each live page is kept out of search and may neither connect nor submit a 
   }
 });
 
+/** The components whose original demo is drawn in shadcn/ui's rhea style, as every card is. */
+const rheaComponents = ["attachment", "bubble", "code-block", "marker", "message", "message-scroller", "trace"];
+
+test("each live page wears the one shadcn/ui style of its original demo: rhea for every card and seven components, else nova", () => {
+  for (const { id, group, name } of withPage) {
+    const style = group === "cards" || (group === "components" && rheaComponents.includes(name)) ? "rhea" : "nova";
+    const html = read(`/live/${id}/index.html`);
+    assert.equal(attribute(html.match(/<html\b[^>]*>/)[0], "class"), `style-${style}`, `${id} class`);
+    const sheets = (html.match(/<link\b[^>]*>/g) ?? []).filter((tag) => attribute(tag, "rel") === "stylesheet");
+    assert.deepEqual(sheets.map((tag) => attribute(tag, "href")), [`/live/assets/live-${style}.css`], `${id} stylesheets`);
+  }
+});
+
+test("each style's stylesheet holds the rules of that style and none of the other", () => {
+  for (const [style, other] of [["nova", "rhea"], ["rhea", "nova"]]) {
+    const css = read(`/live/assets/live-${style}.css`);
+    assert.ok(css.includes(`.style-${style} `), `live-${style}.css lacks .style-${style} rules`);
+    assert.ok(!css.includes(`.style-${other} `), `live-${style}.css holds .style-${other} rules`);
+  }
+});
+
+const append = (copy, file, text) => writeFileSync(join(copy, file), `${readFileSync(join(copy, file), "utf8")}${text}`);
+const failure = (name, change) => {
+  try {
+    build(name, change);
+  } catch (error) {
+    return String(error.stderr);
+  }
+  return assert.fail(`the build passes: ${name}`);
+};
+
+test("the build stops on a button that a product screen's .vsp says nothing about", () => {
+  const stderr = failure("unused-button", (copy) => append(copy, "examples/screens/login.vl", '    Button "Nobody listens"\n'));
+  assert.match(stderr, /Error: login: .*Nobody listens/);
+});
+
+test("the build stops on a demo's other mistakes, though its buttons may do nothing", () => {
+  const stderr = failure("demo-mistake", (copy) => append(copy, "examples/components/accordion.vsp", '\nwhen "Nothing here" is pressed\n  toggle "Nothing here"\n'));
+  assert.match(stderr, /Error: accordion: .*Nothing here/);
+});
+
 test("the notices name shadcn/ui and its MIT license, and every new page links them", () => {
   const notices = read("/third-party-notices.txt");
   assert.match(notices, /shadcn\/ui/);
@@ -155,8 +196,8 @@ test("the notices name shadcn/ui and its MIT license, and every new page links t
   }
 });
 
-/** The packages whose code or CSS the live screens ship, found by bundling them apart from `live.js`. */
-async function shippedPackages() {
+/** What esbuild puts in each script of the live screens, found by bundling them apart from `live.js`. */
+async function bundleScreens() {
   const { metafile } = await bundle({
     entryPoints: [...withPage.map(({ id }) => `live/${id}.tsx`), "live/lib/mount.tsx"],
     bundle: true,
@@ -170,6 +211,28 @@ async function shippedPackages() {
     metafile: true,
     logLevel: "error",
   });
+  return metafile;
+}
+
+test("no live screen loads the code of another live screen", async () => {
+  const { outputs } = await bundleScreens();
+  const screenSources = new Set(withPage.map(({ id }) => `live/${id}.tsx`));
+  const borrowed = Object.entries(outputs)
+    .filter(([, { entryPoint }]) => screenSources.has(entryPoint))
+    .flatMap(([path, { entryPoint }]) => {
+      const loaded = new Set([path]);
+      for (const script of loaded) {
+        for (const imported of outputs[script].imports) if (imported.path in outputs) loaded.add(imported.path);
+      }
+      const sources = [...loaded].flatMap((script) => Object.keys(outputs[script].inputs));
+      return sources.filter((source) => source !== entryPoint && screenSources.has(source)).map((source) => `${entryPoint} loads ${source}`);
+    });
+  assert.deepEqual(borrowed, []);
+});
+
+/** The packages whose code or CSS the live screens ship. */
+async function shippedPackages() {
+  const metafile = await bundleScreens();
   const code = Object.values(metafile.outputs)
     .flatMap(({ inputs }) => Object.entries(inputs))
     .filter(([, { bytesInOutput }]) => bytesInOutput > 0)

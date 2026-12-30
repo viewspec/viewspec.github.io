@@ -37,6 +37,27 @@ const outside = (urls, baseURL) => urls.filter((url) => ![new URL(baseURL).origi
 const frameSize = (page) =>
   page.locator("iframe").evaluate((frame) => ({ frame: frame.clientWidth, room: frame.parentElement.clientWidth, content: frame.parentElement.scrollWidth }));
 
+/**
+ * The parts of a screen that start left of the page, where no scrolling reaches them, as a centered part wider than the screen does.
+ * Parts that their own box scrolls or clips, and parts placed out of the flow, are not counted.
+ */
+const cutOffLeft = (page) =>
+  page.locator("#root > *").evaluate((screen) => {
+    const boxed = (element) => {
+      for (let box = element.parentElement; box && box !== screen; box = box.parentElement) {
+        if (getComputedStyle(box).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    return [...screen.querySelectorAll("*")]
+      .filter((element) => {
+        const { width, left } = element.getBoundingClientRect();
+        const { position, visibility } = getComputedStyle(element);
+        return width > 1 && left < -1 && visibility !== "hidden" && !["absolute", "fixed"].includes(position) && !boxed(element);
+      })
+      .map((element) => `${element.tagName.toLowerCase()} ${element.getAttribute("data-slot") ?? ""} at ${Math.round(element.getBoundingClientRect().left)}px`);
+  });
+
 const radio = (page, name) => page.getByRole("radio", { name, exact: true });
 const groupHeading = (page, name) => page.getByRole("heading", { level: 2, name, exact: true });
 const visibleCards = (page) => page.locator("article:visible");
@@ -181,6 +202,8 @@ test.describe("layout", () => {
       await openScreen(page, id);
       await expect(page.locator("#root > *").first()).toBeVisible();
       for (const width of [320, 375, 768, 1280]) await test.step(`at ${width}px`, () => expectFitsAt(page, width));
+      await page.setViewportSize({ width: 320, height: 720 });
+      await expect.poll(() => cutOffLeft(page), "parts that no sideways scroll can reach at 320px").toEqual([]);
     });
   }
 
