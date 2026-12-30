@@ -381,6 +381,34 @@ test.describe("example page", () => {
     expect({ frame, content }).toEqual({ frame: 720, content: 720 });
   });
 
+  for (const [root, frameName] of [["/", "Live screen"], ["/ko/", "실제 화면"]]) {
+    test(`${root}: the sidebar demo gets its desktop width, scrolling sideways in its frame, except on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, `${root}examples/components/sidebar/`);
+      const screen = liveFrame(page, "Sidebar");
+      const entry = screen.getByText("Playground", { exact: true });
+      await expect(entry).toBeInViewport();
+      const group = page.getByRole("group", { name: frameName, exact: true });
+      await expect(group.locator("iframe")).toBeVisible();
+      await expect(group).toHaveAttribute("tabindex", "0");
+      const wide = await frameSize(page);
+      expect(wide.frame).toBeGreaterThanOrEqual(768);
+      const scrolled = await group.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+        return element.scrollLeft;
+      });
+      expect(scrolled, "the frame's container scrolls to the frame's right edge").toBe(wide.frame - wide.room);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+
+      await page.setViewportSize({ width: 375, height: 800 });
+      await page.reload();
+      await expect(screen.getByRole("button", { name: "Toggle Sidebar", exact: true })).toBeVisible();
+      await expect(entry).toBeHidden();
+      const { frame, room, content } = await frameSize(page);
+      expect({ frame, content }, "on a phone the frame is as wide as its room").toEqual({ frame: room, content: room });
+    });
+  }
+
   test("at 1280x860 the message composer's field is inside the first view", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
     await open(page, "/examples/patterns/message-composer/");

@@ -476,6 +476,7 @@ function NavUser({
 }
 
 export const word = "Section";
+export const minWidth = 768;
 
 export default function AppSidebar({
   ...props
