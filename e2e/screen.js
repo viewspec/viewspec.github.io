@@ -91,16 +91,19 @@ export async function watchPrivacy(page) {
   };
 }
 
-/** Expects, in light and dark at 320px wide, no horizontal overflow of the page and zero axe violations. */
-export async function expectAccessibleAt320(page) {
-  await page.setViewportSize({ width: 320, height: 720 });
+/** Expects, in light and dark at `width` px wide, no horizontal overflow of the page and zero axe violations. */
+export async function expectAccessibleAt(page, width) {
+  await page.setViewportSize({ width, height: 720 });
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.evaluate(() => document.fonts.ready);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect.soft(width, `page width in ${colorScheme}`).toBeLessThanOrEqual(320);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(scrollWidth, `page width in ${colorScheme}`).toBeLessThanOrEqual(width);
     const { violations } = await new AxeBuilder({ page }).analyze();
     const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
     expect.soft(found, `axe in ${colorScheme}`).toEqual([]);
   }
 }
+
+/** `expectAccessibleAt` at 320px, the narrowest supported width. */
+export const expectAccessibleAt320 = (page) => expectAccessibleAt(page, 320);
