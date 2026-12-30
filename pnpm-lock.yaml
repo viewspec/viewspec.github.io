@@ -14,6 +14,9 @@ importers:
       '@viewspec/renderer-svg':
         specifier: 0.2.0
         version: 0.2.0
+      pretendard:
+        specifier: 1.3.9
+        version: 1.3.9
 
 packages:
 
@@ -23,6 +26,9 @@ packages:
   '@viewspec/renderer-svg@0.2.0':
     resolution: {integrity: sha512-VZhIFK4PumtYhanGhbKtXAP+MTNSn7HqvHMjMFQgJZJgBvu+w626fxxE5gmboD57CqZsQ1HSbuATrjXKWUH56g==}
 
+  pretendard@1.3.9:
+    resolution: {integrity: sha512-PaQAADyLY5v4kYFwkpSJHbSSYIkiriY/1xXw75TKoZ9UQQqeU+tvP05yTdZAWibiIYoo8ZKtRv8PM7w0IaywSw==}
+
 snapshots:
 
   '@viewspec/core@0.2.0': {}
@@ -30,3 +36,5 @@ snapshots:
   '@viewspec/renderer-svg@0.2.0':
     dependencies:
       '@viewspec/core': 0.2.0
+
+  pretendard@1.3.9: {}

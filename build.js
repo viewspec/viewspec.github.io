@@ -5,6 +5,7 @@ import { content, examples } from "./content.js";
 
 const site = "https://viewspec.github.io";
 const repo = "https://github.com/viewspec/viewspec";
+const npm = "https://www.npmjs.com/package/@viewspec/cli";
 /** The released version that checks the examples. */
 const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["@viewspec/core"];
 const languages = Object.keys(content);
@@ -13,6 +14,11 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/ko", { recursive: true });
 mkdirSync("dist/wireframes");
 cpSync("static", "dist", { recursive: true });
+const font = "node_modules/pretendard/dist";
+const fontOut = "dist/fonts/pretendard";
+cpSync(`${font}/web/variable/pretendardvariable-dynamic-subset.css`, `${fontOut}/pretendardvariable-dynamic-subset.css`);
+cpSync(`${font}/web/variable/woff2-dynamic-subset`, `${fontOut}/woff2-dynamic-subset`, { recursive: true });
+cpSync(`${font}/LICENSE.txt`, `${fontOut}/LICENSE.txt`);
 
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const read = (file) => readFileSync(`examples/${file}`, "utf8");
@@ -75,13 +81,13 @@ function render(language) {
         name: "ViewSpec",
         description: page.description,
         url,
-        image: `${site}/og.png`,
+        image: `${site}/og-${language}.png`,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "macOS, Linux, Windows",
         softwareVersion: version,
         license: "https://opensource.org/license/mit",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        sameAs: [repo, "https://www.npmjs.com/package/@viewspec/cli"],
+        sameAs: [repo, npm],
       },
       {
         "@type": "FAQPage",
@@ -108,10 +114,10 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <meta property="og:description" content="${escape(page.description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${language === "ko" ? "ko_KR" : "en_US"}">
-<meta property="og:image" content="${site}/og.png">
+<meta property="og:image" content="${site}/og-${language}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViewSpec: pin=bottom-right">
+<meta property="og:image:alt" content="${escape(`ViewSpec: ${hero.title.replaceAll("\u00a0", " ")}. TextArea "Message" lines=1-6, Button "Send" pin=bottom-right`)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
@@ -119,8 +125,9 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans${language === "ko" ? "+KR" : ""}:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>
 </head>
@@ -128,12 +135,24 @@ ${languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${si
 <a class="skip" href="#main">${page.skip}</a>
 <header class="top"><div class="wrap bar">
 <div class="id"><a class="brand" href="${page.path}"><img src="/logo.svg" alt="" width="32" height="32">ViewSpec</a><a class="version" href="${repo}/releases/tag/v${version}">v${version}</a></div>
-<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a href="${repo}">GitHub</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
+<nav>${page.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join("")}<a class="solid" href="${repo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>${page.star}</a>${languages.filter((other) => other !== language).map((other) => `<a href="${content[other].path}" hreflang="${other}" lang="${other}">${content[other].name}</a>`).join("")}</nav>
 </div></header>
 <main id="main">
 <div class="hero"><div class="wrap">
 <h1>${hero.title}</h1>
-<div class="lead"><p>${hero.lead}</p><a class="solid" href="#install">${hero.start}</a></div>
+<p class="lead">${hero.lead}</p>
+<section id="install" aria-label="${install.title}">
+<div class="pair">
+<div><h2>${install.agent}</h2>${copyable("npx skills add viewspec/viewspec")}</div>
+<div><h2>${install.human}</h2>${copyable("npm install --global @viewspec/cli")}</div>
+</div>
+<p class="copy-status" role="status"></p>
+<ul class="badges">
+<li><a href="${npm}">npm <span>v${version}</span></a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=viewspec.viewspec-vscode">VS Code</a></li>
+<li><a href="https://open-vsx.org/extension/viewspec/viewspec-vscode">Open VSX</a></li>
+</ul>
+</section>
 <div class="demo">
 <blockquote>${hero.said}</blockquote>
 <div class="source">${[["vl", composerSource], ["vsp", behaviorSource]].map(([type, source]) => `<div><p><code>message-composer.${type}</code></p>${code(source, `message-composer.${type}`)}</div>`).join("")}</div>
@@ -172,15 +191,7 @@ ${[["web", "<span></span>"], ["phone"], ["term"], ["desktop", "<span></span>"], 
 <dl class="why">${why.items.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>
 <p class="more">${why.together}</p>
 </section>
-<section class="tint" id="install"><div class="wrap">
-<h2>${install.title}</h2>
-<div class="pair">
-<div><h3>${install.agent}</h3>${copyable("npx skills add viewspec/viewspec")}</div>
-<div><h3>${install.human}</h3>${copyable("npm install --global @viewspec/cli")}</div>
-</div>
-<p class="copy-status" role="status"></p>
-</div></section>
-<section class="wrap" id="editors">
+<section class="tint" id="editors"><div class="wrap">
 <h2>${guide.title}</h2>
 <p class="note">${guide.lead}</p>
 <div class="tabs" role="tablist" aria-label="${guide.title}" hidden>${guide.tabs.map(({ name }, index) => `<button type="button" role="tab" id="tab-${index}" aria-controls="panel-${index}">${name}</button>`).join("")}</div>
@@ -188,15 +199,15 @@ ${guide.tabs.map(({ name, link, english, steps }, index) => `<div class="panel" 
 <ol>${steps.map(([text, command]) => `<li><p>${text}</p>${command && copyable(command)}</li>`).join("")}</ol>
 <p><a href="${link}">${guide.more}${english}<span class="hidden">: ${name}</span></a></p></div>`).join("\n")}
 <p class="copy-status" role="status"></p>
-</section>
-<section class="tint" id="parser"><div class="wrap split">
+</div></section>
+<section id="parser"><div class="wrap split">
 <div><h2>${parser.title}</h2><p>${parser.lead}</p><p class="row"><a href="https://www.npmjs.com/package/@viewspec/core">@viewspec/core</a> <a href="https://www.npmjs.com/org/viewspec">${parser.packages}</a> <a href="${docs.vl}">.vl ${parser.grammar}</a> <a href="${docs.vsp}">.vsp ${parser.grammar}</a></p></div>
 <div>${code(`${escape(parserSample)}\n<mark>${escape(parserOutput)}</mark>`, parser.title)}</div>
 </div></section>
-<section class="wrap split" id="faq">
+<section class="tint" id="faq"><div class="wrap split">
 <h2>${faq.title}</h2>
 <div class="faq">${faq.items.map(([question, answer]) => `<details><summary><h3>${question}</h3></summary><p>${answer}</p></details>`).join("\n")}</div>
-</section>
+</div></section>
 </main>
 <footer class="wrap row">${page.links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(" ")}</footer>
 <script>
