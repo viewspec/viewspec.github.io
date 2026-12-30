@@ -1,0 +1,7 @@
+screen "Input OTP"
+
+state
+  oneTimePassword: text
+
+when "One-time password" changes
+  update oneTimePassword

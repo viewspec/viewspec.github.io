@@ -1,0 +1,51 @@
+screen "Table"
+
+summary "Recent invoices with a total"
+
+View
+  Table "A list of your recent invoices."
+    Row header
+      Text "Invoice"
+      Text "Status"
+      Text "Method"
+      Text "Amount"
+    Row
+      Text "INV001"
+      Text "Paid"
+      Text "Credit Card"
+      Text "$250.00"
+    Row
+      Text "INV002"
+      Text "Pending"
+      Text "PayPal"
+      Text "$150.00"
+    Row
+      Text "INV003"
+      Text "Unpaid"
+      Text "Bank Transfer"
+      Text "$350.00"
+    Row
+      Text "INV004"
+      Text "Paid"
+      Text "Credit Card"
+      Text "$450.00"
+    Row
+      Text "INV005"
+      Text "Paid"
+      Text "PayPal"
+      Text "$550.00"
+    Row
+      Text "INV006"
+      Text "Pending"
+      Text "Bank Transfer"
+      Text "$200.00"
+    Row
+      Text "INV007"
+      Text "Unpaid"
+      Text "Credit Card"
+      Text "$300.00"
+    Row
+      Text "Total"
+      Text ""
+      Text ""
+      Text "$2,500.00"

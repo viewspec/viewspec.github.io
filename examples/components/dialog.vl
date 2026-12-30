@@ -1,0 +1,16 @@
+screen "Dialog"
+
+summary "Edits a profile without leaving the screen"
+
+View
+  Button "Open Dialog"
+  Overlay "Edit profile" placement=center
+    Text "Make changes to your profile here. Click save when you're done." size=sm
+    Form
+      Input "Name"
+      Input "Username"
+      Stack row end gap=sm
+        Button "Cancel"
+        Button "Save changes"
+    Button "Close" label=hidden
+      Icon "x"

@@ -1,0 +1,15 @@
+screen "Avatar"
+
+summary "People shown alone and as a group"
+
+View
+  Stack row gap=lg
+    Image "@shadcn" shape=circle
+    Layer
+      Image "@evilrabbit" shape=circle
+      Icon "status-dot"
+    Stack row gap=none
+      Image "@shadcn" shape=circle
+      Image "@maxleiter" shape=circle
+      Image "@evilrabbit" shape=circle
+      Badge "+3"

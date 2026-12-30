@@ -1,0 +1,39 @@
+screen "Message Scroller"
+
+summary "A chat that starts empty and keeps the newest message in view"
+
+View
+  Card
+    Stack row between
+      Stack column gap=none
+        Text "New Chat" size=lg
+        Text "How can I help you today?" size=sm
+      Button "Reset conversation" label=hidden
+        Icon "rotate-cw"
+    Scroll vertical height=full
+      Stack column center gap=sm
+        Icon "message-circle-dashed"
+        Text "Morning, shadcn!" size=lg
+        Text "What are we working on today? Press send to start a new conversation" size=sm
+    Button "Scroll to end" label=hidden
+      Icon "arrow-down"
+    Card
+      Text "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."
+      Text "No messages queued. Reset the conversation."
+      Stack row between
+        Button "Add files" label=hidden
+          Icon "plus"
+        Button "Send" label=hidden
+          Icon "arrow-up"
+  Text "Demo is read only. Press send to send messages." size=sm
+  Overlay "Reset" placement=anchor
+  Overlay "Add files" placement=anchor label=hidden
+    Button "Add Photos & Files"
+      Icon "paperclip"
+    Divider
+    Button "Create Image"
+      Icon "image"
+    Button "Deep Research"
+      Icon "telescope"
+    Button "Web Search"
+      Icon "globe"

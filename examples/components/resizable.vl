@@ -1,0 +1,15 @@
+screen "Resizable"
+
+summary "Three panels whose sizes can be dragged"
+
+View
+  Stack row gap=none
+    Card width=full
+      Text "One"
+    Divider "Resize columns" label=hidden
+    Stack column gap=none width=full
+      Card
+        Text "Two"
+      Divider "Resize rows" label=hidden
+      Card
+        Text "Three"

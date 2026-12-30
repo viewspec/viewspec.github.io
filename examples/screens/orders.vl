@@ -1,0 +1,39 @@
+screen "Orders"
+
+summary "Order list for a wide window, with the filters beside the table"
+
+View
+  Stack column gap=lg padding=lg
+    Stack row between
+      Text "Orders" size=xl
+      Button "Export"
+    Stack row gap=lg
+      Form width=sm
+        Stack column gap=md
+          Input "Search orders"
+          Select "Status"
+            Option "All"
+            Option "Open"
+            Option "Shipped"
+          Button "Apply filters"
+      Stack column gap=md width=full
+        Text "No orders match these filters"
+        Table "Recent orders" label=hidden
+          Row header
+            Text "Order"
+            Text "Customer"
+            Text "Status"
+            Text "Total"
+            Text ""
+          Row
+            Text "#1042"
+            Text "Mina Park"
+            Badge "Open"
+            Text "$84.00"
+            Button "View order"
+          Row
+            Text "#1041"
+            Text "Jonas Weber"
+            Badge "Shipped"
+            Text "$132.50"
+            Button "View order"

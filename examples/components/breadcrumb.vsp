@@ -1,0 +1,4 @@
+screen "Breadcrumb"
+
+when "Toggle menu" is pressed
+  toggle "Hidden pages"

@@ -1,0 +1,9 @@
+screen "Spinner"
+
+summary "A payment that is still being processed"
+
+View
+  Card
+    Stack row between
+      Progress "Processing payment..."
+      Text "$100.00"

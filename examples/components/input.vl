@@ -1,0 +1,7 @@
+screen "Input"
+
+summary "An API key with help text"
+
+View
+  Input "API Key" placeholder="sk-..."
+  Text "Your API key is encrypted and stored securely." size=sm

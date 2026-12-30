@@ -1,0 +1,17 @@
+screen "Power Usage"
+
+summary "Power used through the day and right now"
+
+View
+  Card
+    Text "Power Usage" size=lg
+    Text "Whole Home" size=sm
+    Chart "Power usage by hour" kind=bar label=hidden width=full
+    Divider
+    Grid columns=2 gap=md
+      Stack column gap=none
+        Text "Currently Using" size=sm
+        Text "3.4 kW" size=lg
+      Stack column gap=none
+        Text "Solar Gen" size=sm
+        Text "+1.2 kW" size=lg

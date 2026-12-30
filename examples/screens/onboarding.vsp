@@ -1,0 +1,26 @@
+screen "Mobile Onboarding"
+
+form OnboardingForm @completeOnboarding
+  field workspaceName
+    label "Workspace name"
+    validation
+      required
+      max 80
+  field role
+    label "Role"
+    validation
+      required
+
+when "Skip for now" is pressed
+  transition "Home"
+
+action completeOnboarding
+  input
+    workspaceName
+    role
+  success
+    persist workspaceName
+    transition "Home"
+  exception
+    network
+      message "Unable to complete onboarding"

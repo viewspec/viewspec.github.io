@@ -1,0 +1,33 @@
+screen "Navigation Menu"
+
+summary "Site navigation with panels of links"
+
+View
+  Stack row gap=sm
+    Button "Getting started"
+      Icon "chevron-down"
+    Button "Components"
+      Icon "chevron-down"
+    Link "Docs"
+  Overlay "Getting started" placement=anchor label=hidden
+    List
+      Link "Introduction"
+        Text "Re-usable components built with Tailwind CSS."
+      Link "Installation"
+        Text "How to install dependencies and structure your app."
+      Link "Typography"
+        Text "Styles for headings, paragraphs, lists...etc"
+  Overlay "Components" placement=anchor label=hidden
+    Grid columns=2 gap=sm
+      Link "Alert Dialog"
+        Text "A modal dialog that interrupts the user with important content and expects a response."
+      Link "Hover Card"
+        Text "For sighted users to preview content available behind a link."
+      Link "Progress"
+        Text "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar."
+      Link "Scroll-area"
+        Text "Visually or semantically separates content."
+      Link "Tabs"
+        Text "A set of layered sections of content—known as tab panels—that are displayed one at a time."
+      Link "Tooltip"
+        Text "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."

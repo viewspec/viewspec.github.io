@@ -1,0 +1,7 @@
+screen "Switch"
+
+state
+  isAirplaneModeOn: boolean
+
+when "Airplane Mode" changes
+  update isAirplaneModeOn

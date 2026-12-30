@@ -1,0 +1,11 @@
+screen "Select"
+
+summary "Picks one fruit from a list"
+
+View
+  Select "Fruits" label=hidden placeholder="Select a fruit"
+    Option "Apple"
+    Option "Banana"
+    Option "Blueberry"
+    Option "Grapes"
+    Option "Pineapple"

@@ -1,0 +1,27 @@
+screen "Bubble"
+
+summary "Chat messages from two people"
+
+View
+  Stack column gap=md
+    Stack row end
+      Card
+        Text "Hey there! what's up?"
+    Stack column start gap=sm
+      Card
+        Text "Hey! Want to see chat bubbles?"
+      Card
+        Text "I can group messages, switch sides, and keep the whole thread easy to scan."
+        Stack row end
+          Badge "👍"
+    Stack row end
+      Card
+        Text "Sure. Hit me with your best demo."
+    Stack column start
+      Card
+        Text "Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand."
+        Stack row end gap=none
+          Badge "👍"
+          Badge "🔥"
+          Badge "👀"
+          Badge "+2"

@@ -1,0 +1,6 @@
+screen "Calendar"
+
+summary "Picks one date from a month"
+
+View
+  Calendar "Date" label=hidden

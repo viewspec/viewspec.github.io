@@ -1,0 +1,7 @@
+screen "Native Select"
+
+state
+  status: text
+
+when "Status" changes
+  update status

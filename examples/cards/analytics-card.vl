@@ -1,0 +1,14 @@
+screen "Analytics Card"
+
+summary "Visitor count with its trend"
+
+View
+  Card
+    Stack row between
+      Stack column gap=none
+        Text "Analytics" size=lg
+        Stack row gap=sm
+          Text "418.2K Visitors" size=sm
+          Badge "+10%"
+      Button "View Analytics"
+    Chart "Visitor trend" kind=area label=hidden width=full

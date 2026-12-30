@@ -1,0 +1,30 @@
+screen "Operations Dashboard"
+
+resource DashboardMetrics
+
+resource RecentActivity
+
+resource Alerts
+
+state
+  selectedAlertId: optional text
+
+show each item in RecentActivity like the samples in "Recent activity"
+
+when the screen opens
+  invalidate DashboardMetrics
+  invalidate RecentActivity
+  invalidate Alerts
+
+when "Acknowledge Alert" is pressed
+  run acknowledgeAlert
+
+action acknowledgeAlert
+  input
+    selectedAlertId
+  success
+    invalidate Alerts
+    invalidate DashboardMetrics
+  exception
+    network
+      message "Unable to acknowledge alert"

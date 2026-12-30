@@ -1,0 +1,6 @@
+screen "Progress"
+
+state
+  percent: number
+
+show percent in "Task progress"

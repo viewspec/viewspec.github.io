@@ -1,0 +1,30 @@
+screen "Payments"
+
+summary "Where to change transfers and recurring payments"
+
+View
+  Card
+    Stack row gap=sm
+      Link "Home"
+      Icon "chevron-right"
+      Button "Account options" label=hidden
+        Icon "more-horizontal"
+      Icon "chevron-right"
+      Text "Payments"
+    List
+      Link "Change transfer limit" width=full
+        Icon "settings"
+        Text "Adjust how much you can send from your balance."
+        Icon "arrow-right"
+      Link "Scheduled transfers" width=full
+        Icon "calendar"
+        Text "Set up a transfer to send at a later date."
+        Icon "arrow-right"
+      Link "Recurring card payments" width=full
+        Icon "refresh"
+        Text "Manage your repeated card transactions."
+        Icon "arrow-right"
+  Overlay "Account options" placement=anchor label=hidden
+    Button "Profile"
+    Button "Statements"
+    Button "Documents"

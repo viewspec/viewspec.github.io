@@ -1,0 +1,31 @@
+screen "Dropdown Menu"
+
+summary "Account actions grouped in a menu"
+
+View
+  Button "Open"
+  Overlay "My Account" placement=anchor
+    Button "Profile"
+      Badge "⇧⌘P"
+    Button "Billing"
+      Badge "⌘B"
+    Button "Settings"
+      Badge "⌘S"
+    Divider
+    Button "Team"
+    Button "Invite users"
+      Icon "chevron-right"
+    Button "New Team"
+      Badge "⌘+T"
+    Divider
+    Button "GitHub"
+    Button "Support"
+    Button "API"
+    Divider
+    Button "Log out"
+      Badge "⇧⌘Q"
+  Overlay "Invite users" placement=anchor label=hidden
+    Button "Email"
+    Button "Message"
+    Divider
+    Button "More..."

@@ -1,0 +1,16 @@
+screen "Accordion"
+
+when "What are your shipping options?" is pressed
+  toggle "What are your shipping options?"
+  close "What is your return policy?"
+  close "How can I contact customer support?"
+
+when "What is your return policy?" is pressed
+  toggle "What is your return policy?"
+  close "What are your shipping options?"
+  close "How can I contact customer support?"
+
+when "How can I contact customer support?" is pressed
+  toggle "How can I contact customer support?"
+  close "What are your shipping options?"
+  close "What is your return policy?"

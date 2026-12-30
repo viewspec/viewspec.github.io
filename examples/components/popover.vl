@@ -1,0 +1,12 @@
+screen "Popover"
+
+summary "Small settings next to the button that opened them"
+
+View
+  Button "Open popover"
+  Overlay "Dimensions" placement=anchor
+    Text "Set the dimensions for the layer." size=sm
+    Input "Width"
+    Input "Max. width"
+    Input "Height"
+    Input "Max. height"

@@ -1,0 +1,20 @@
+screen "Account Access"
+
+summary "Changes sign-in details or closes the account"
+
+View
+  Card
+    Text "Account Access" size=lg
+    Text "Update your credentials or re-authenticate." size=sm
+    Form
+      Input "Email Address" placeholder="artist@studio.inc"
+      Stack row end
+        Link "Forgot?"
+      Input "Current Password" placeholder="••••••••••••••••••••••••"
+      Button "Update Security" width=full
+        Icon "lock"
+    Card
+      Link "Danger Zone" width=full
+        Icon "alert-circle"
+        Text "Archive account and remove catalog"
+        Icon "arrow-right"

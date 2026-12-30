@@ -1,0 +1,42 @@
+screen "Login"
+
+form LoginForm @login
+  field email
+    label "Email"
+    validation
+      required
+      email
+  field password
+    label "Password"
+    type password
+    validation
+      required
+      min 8
+      regex "[0-9]"
+      regex "[a-z]"
+      regex "[A-Z]"
+      regex "[!@#]"
+
+when "Forgot Password?" is pressed
+  transition "Password Reset"
+
+when "Create Account" is pressed
+  transition "Sign Up"
+
+action login
+  input
+    email
+    password
+  output
+    accessToken
+    refreshToken
+    userId
+  success
+    persist accessToken
+    persist refreshToken
+    transition "Home"
+  exception
+    unauthorized
+      message "Invalid email or password"
+    network
+      message "Please check your connection"

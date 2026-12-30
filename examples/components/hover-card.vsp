@@ -1,0 +1,4 @@
+screen "Hover Card"
+
+when "Hover Here" is pointed at or focused
+  open "@nextjs"

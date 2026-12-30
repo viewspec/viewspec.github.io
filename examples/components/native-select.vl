@@ -1,0 +1,10 @@
+screen "Native Select"
+
+summary "Picks a status with the platform's own list"
+
+View
+  Select "Status" label=hidden placeholder="Select status"
+    Option "Todo"
+    Option "In Progress"
+    Option "Done"
+    Option "Cancelled"

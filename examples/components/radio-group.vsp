@@ -1,0 +1,7 @@
+screen "Radio Group"
+
+state
+  density: text
+
+when "Density" changes
+  update density

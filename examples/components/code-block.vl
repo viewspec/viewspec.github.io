@@ -1,0 +1,33 @@
+screen "Code Block"
+
+summary "Source code with a title and actions"
+
+View
+  Card
+    Stack row between
+      Stack row gap=sm
+        Icon "file-code"
+        Text "app/api/chat/route.ts"
+      Stack row gap=none
+        Button "Wrap lines" label=hidden
+          Icon "wrap-text"
+        Button "Download" label=hidden
+          Icon "download"
+        Button "Copy" label=hidden
+          Icon "copy"
+    Divider
+    Scroll horizontal
+      List
+        Text "import { streamText } from \"ai\""
+        Text ""
+        Text "export async function POST(request: Request) {"
+        Text "  const { messages } = await request.json()"
+        Text ""
+        Text "  const result = streamText({"
+        Text "    model: \"anthropic/claude-sonnet-4.5\","
+        Text "    system: \"You are a helpful assistant. Answer in one short paragraph.\","
+        Text "    messages,"
+        Text "  })"
+        Text ""
+        Text "  return result.toUIMessageStreamResponse()"
+        Text "}"

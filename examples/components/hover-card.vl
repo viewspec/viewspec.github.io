@@ -1,0 +1,9 @@
+screen "Hover Card"
+
+summary "A profile preview behind a link"
+
+View
+  Button "Hover Here"
+  Overlay "@nextjs" placement=anchor
+    Text "The React Framework – created and maintained by @vercel."
+    Text "Joined December 2021" size=sm

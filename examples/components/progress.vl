@@ -1,0 +1,6 @@
+screen "Progress"
+
+summary "How far a task has come"
+
+View
+  Progress "Task progress" label=hidden value=66 width=full

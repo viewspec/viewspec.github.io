@@ -1,0 +1,7 @@
+screen "Calendar"
+
+state
+  selectedDate: optional date
+
+when "Date" changes
+  update selectedDate

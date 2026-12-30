@@ -1,0 +1,19 @@
+screen "Contribution History"
+
+summary "Recent contributions and what comes next"
+
+View
+  Card
+    Text "Contribution History" size=lg
+    Text "Last 6 months of activity" size=sm
+    Chart "Last 6 months of contribution activity" kind=bar label=hidden width=full
+    Grid columns=2 gap=sm
+      Card
+        Text "Upcoming" size=sm
+        Text "May 2024"
+        Text "Scheduled" size=sm
+      Card
+        Text "Savings Plan" size=sm
+        Text "Accelerated"
+        Text "Recurring" size=sm
+    Button "View Full Report" width=full

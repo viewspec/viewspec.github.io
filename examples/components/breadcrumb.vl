@@ -1,0 +1,18 @@
+screen "Breadcrumb"
+
+summary "The path to the current page with the middle collapsed into a menu"
+
+View
+  Stack row gap=sm
+    Link "Home"
+    Icon "chevron-right"
+    Button "Toggle menu" label=hidden
+      Icon "more-horizontal"
+    Icon "chevron-right"
+    Link "Components"
+    Icon "chevron-right"
+    Text "Breadcrumb"
+  Overlay "Hidden pages" placement=anchor label=hidden
+    Button "Documentation"
+    Button "Themes"
+    Button "GitHub"

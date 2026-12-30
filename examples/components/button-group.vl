@@ -1,0 +1,37 @@
+screen "Button Group"
+
+summary "Related buttons joined together, with more actions in a menu"
+
+View
+  Stack row gap=sm
+    Button "Go Back" label=hidden
+      Icon "arrow-left"
+    Stack row gap=none
+      Button "Archive"
+      Button "Report"
+    Stack row gap=none
+      Button "Snooze"
+      Button "More Options" label=hidden
+        Icon "more-horizontal"
+  Overlay "More Options" placement=anchor label=hidden
+    Button "Mark as Read"
+      Icon "mail-check"
+    Button "Archive"
+      Icon "archive"
+    Divider
+    Button "Snooze"
+      Icon "clock"
+    Button "Add to Calendar"
+      Icon "calendar-plus"
+    Button "Add to List"
+      Icon "list-filter"
+    Button "Label As..."
+      Icon "tag"
+    Divider
+    Button "Trash"
+      Icon "trash"
+  Overlay "Label As..." placement=anchor label=hidden
+    Radio "Label" label=hidden
+      Option "Personal"
+      Option "Work"
+      Option "Other"

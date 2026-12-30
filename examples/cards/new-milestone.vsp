@@ -1,0 +1,19 @@
+screen "New Milestone"
+
+resource Milestones
+
+form MilestoneForm @createGoal
+  field goalName
+    label "Goal Name"
+  field targetAmount
+    label "Target Amount"
+  field targetDate
+    label "Target Date"
+
+action createGoal
+  input
+    goalName
+    targetAmount
+    targetDate
+  success
+    invalidate Milestones

@@ -1,0 +1,7 @@
+screen "Toast"
+
+when "Show Toast" is pressed
+  open "Event has been created"
+
+when "Undo" is pressed
+  close "Event has been created"

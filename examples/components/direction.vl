@@ -1,0 +1,18 @@
+screen "Direction"
+
+summary "The login card in a right-to-left language"
+
+View reading=rtl
+  Card
+    Stack row between
+      Stack column gap=none
+        Text "تسجيل الدخول إلى حسابك" size=lg
+        Text "أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك" size=sm
+      Button "إنشاء حساب"
+    Form
+      Input "البريد الإلكتروني" placeholder="m@example.com"
+      Stack row end
+        Link "نسيت كلمة المرور؟"
+      Input "كلمة المرور"
+      Button "تسجيل الدخول" width=full
+      Button "تسجيل الدخول باستخدام Google" width=full

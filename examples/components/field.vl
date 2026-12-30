@@ -1,0 +1,41 @@
+screen "Field"
+
+summary "A checkout form with grouped fields"
+
+View
+  Form
+    Text "Payment Method" size=lg
+    Text "All transactions are secure and encrypted" size=sm
+    Input "Name on Card" placeholder="Evil Rabbit"
+    Input "Card Number" placeholder="1234 5678 9012 3456"
+    Text "Enter your 16-digit card number" size=sm
+    Grid columns=3 gap=md
+      Select "Month" placeholder="MM"
+        Option "01"
+        Option "02"
+        Option "03"
+        Option "04"
+        Option "05"
+        Option "06"
+        Option "07"
+        Option "08"
+        Option "09"
+        Option "10"
+        Option "11"
+        Option "12"
+      Select "Year" placeholder="YYYY"
+        Option "2024"
+        Option "2025"
+        Option "2026"
+        Option "2027"
+        Option "2028"
+        Option "2029"
+      Input "CVV" placeholder="123"
+    Divider
+    Text "Billing Address" size=lg
+    Text "The billing address associated with your payment method" size=sm
+    Checkbox "Same as shipping address"
+    TextArea "Comments" placeholder="Add any additional comments"
+    Stack row gap=sm
+      Button "Submit"
+      Button "Cancel"

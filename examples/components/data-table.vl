@@ -1,0 +1,67 @@
+screen "Data Table"
+
+summary "Payments that can be filtered, sorted, and selected"
+
+View
+  Stack column gap=md
+    Stack row between
+      Input "Email filter" label=hidden placeholder="Filter emails..."
+      Button "Columns"
+        Icon "chevron-down"
+    Table "Payments" label=hidden
+      Row header
+        Checkbox "Select all" label=hidden
+        Text "Status"
+        Button "Email"
+          Icon "arrow-up-down"
+        Text "Amount"
+        Text ""
+      Row
+        Checkbox "Select row" label=hidden
+        Text "success"
+        Text "ken99@example.com"
+        Text "$316.00"
+        Button "Open menu" label=hidden
+          Icon "more-horizontal"
+      Row
+        Checkbox "Select row" label=hidden
+        Text "success"
+        Text "Abe45@example.com"
+        Text "$242.00"
+        Button "Open menu" label=hidden
+          Icon "more-horizontal"
+      Row
+        Checkbox "Select row" label=hidden
+        Text "processing"
+        Text "Monserrat44@example.com"
+        Text "$837.00"
+        Button "Open menu" label=hidden
+          Icon "more-horizontal"
+      Row
+        Checkbox "Select row" label=hidden
+        Text "success"
+        Text "Silas22@example.com"
+        Text "$874.00"
+        Button "Open menu" label=hidden
+          Icon "more-horizontal"
+      Row
+        Checkbox "Select row" label=hidden
+        Text "failed"
+        Text "carmella@example.com"
+        Text "$721.00"
+        Button "Open menu" label=hidden
+          Icon "more-horizontal"
+    Text "No results."
+    Stack row between
+      Text "0 of 5 row(s) selected." size=sm
+      Stack row gap=sm
+        Button "Previous"
+        Button "Next"
+  Overlay "Visible columns" placement=anchor label=hidden
+    Checkbox "status"
+    Checkbox "email"
+    Checkbox "amount"
+  Overlay "Actions" placement=anchor
+    Button "Copy payment ID"
+    Button "View customer"
+    Button "View payment details"

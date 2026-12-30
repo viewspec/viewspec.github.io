@@ -1,0 +1,15 @@
+screen "Create Product"
+
+summary "Back-office product creation form"
+
+View
+  Stack column gap=md padding=md
+    Text "Create Product"
+    Form
+      Input "Product name"
+      Input "SKU"
+      Input "Price"
+      TextArea "Description"
+      Input "Inventory quantity"
+      Button "Save Product"
+    Link "Cancel"

@@ -1,0 +1,13 @@
+screen "Login"
+
+summary "User authentication screen"
+
+View
+  Stack column center gap=md
+    Text "Welcome Back"
+    Form
+      Input "Email"
+      Input "Password"
+      Button "Login"
+    Link "Forgot Password?"
+    Link "Create Account"

@@ -1,0 +1,37 @@
+screen "Questionnaire"
+
+summary "Three questions answered one at a time"
+
+View
+  Form
+    Progress "Question 1 of 3" value=33
+    Section "What should the agent build next?"
+      Text "Choose a direction or describe another task." size=sm
+      Radio "Direction" label=hidden
+        Option "Tool call timeline"
+          Text "Show what the agent ran and what came back."
+        Option "Approval checkpoints"
+          Text "Ask before sensitive or destructive actions."
+        Option "Sub-agent handoffs"
+          Text "Make delegated work and results easier to follow."
+      Input "Another agent feature" label=hidden placeholder="Describe another feature…"
+    Section "What should every progress update include?"
+      Text "Select all that apply, or skip this question." size=sm
+      Checkbox "Progress"
+      Checkbox "Decisions"
+      Checkbox "Risks"
+      Checkbox "Next step"
+    Section "When should work begin?"
+      Text "Choose when the agent should begin the work." size=sm
+      Radio "Timing" label=hidden
+        Option "Start now"
+        Option "Next development cycle"
+        Option "Add it to the backlog"
+    Stack row between
+      Button "Previous"
+      Stack row gap=sm
+        Button "Skip"
+        Button "Next"
+        Button "Save plan"
+  Overlay "Agent plan saved" placement=corner
+    Text "Direction: tool-calls · Progress signals: progress, risks · Timing: now" size=sm

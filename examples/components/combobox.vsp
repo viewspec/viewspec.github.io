@@ -1,0 +1,21 @@
+screen "Combobox"
+
+resource Frameworks
+
+state
+  query: text
+  framework: optional text
+
+show each item in Frameworks like the samples in "Matching frameworks"
+show "No items found." when Frameworks is empty
+
+when "Framework" changes
+  update query
+  open "Frameworks"
+
+when "Show frameworks" is pressed
+  toggle "Frameworks"
+
+when "Next.js", "SvelteKit", "Nuxt.js", "Remix", or "Astro" is pressed
+  update framework
+  close "Frameworks"

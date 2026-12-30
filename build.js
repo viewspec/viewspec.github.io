@@ -21,7 +21,7 @@ cpSync(`${font}/web/variable/woff2-dynamic-subset`, `${fontOut}/woff2-dynamic-su
 cpSync(`${font}/LICENSE.txt`, `${fontOut}/LICENSE.txt`);
 
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-const read = (file) => readFileSync(`examples/${file}`, "utf8");
+const read = (file) => readFileSync(`examples/patterns/${file}`, "utf8");
 
 /** Each line is a block that keeps its own newline, so a wrapped row can hang under its indent and copying gives the source. */
 function highlight(source) {

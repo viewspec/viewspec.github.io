@@ -1,0 +1,41 @@
+screen "UI Elements"
+
+summary "The basic controls side by side"
+
+View
+  Card
+    Stack row gap=sm
+      Button "Button"
+        Icon "arrow-right"
+      Button "Secondary"
+      Button "Outline"
+    Stack row gap=none
+      Input "Name" label=hidden placeholder="Name" width=full
+      Icon "search"
+    TextArea "Message" label=hidden placeholder="Message"
+    Stack row between
+      Stack row gap=sm
+        Badge "Badge"
+        Badge "Secondary"
+      Radio "Fruit preference" label=hidden
+        Option "Apple" label=hidden
+        Option "Banana" label=hidden
+      Checkbox "Enable email alerts" label=hidden
+      Switch "Enable compact notifications" label=hidden
+    Stack row between
+      Button "Alert Dialog"
+      Stack row gap=none
+        Button "Button Group"
+        Button "Open quick actions" label=hidden
+          Icon "arrow-up"
+  Overlay "Allow accessory to connect?" placement=center
+    Text "Do you want to allow the USB accessory to connect to this device and your data?" size=sm
+    Stack row end gap=sm
+      Button "Don't allow"
+      Button "Allow"
+  Overlay "Quick Actions" placement=anchor
+    Button "Mute Conversation"
+    Button "Mark as Read"
+    Button "Block User"
+    Divider
+    Button "Delete Conversation"

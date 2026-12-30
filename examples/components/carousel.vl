@@ -1,0 +1,22 @@
+screen "Carousel"
+
+summary "One slide at a time with previous and next buttons"
+
+View
+  Stack row gap=md
+    Button "Previous slide" label=hidden
+      Icon "chevron-left"
+    Scroll horizontal width=full
+      Stack row gap=md
+        Card
+          Text "1" size=xl
+        Card
+          Text "2" size=xl
+        Card
+          Text "3" size=xl
+        Card
+          Text "4" size=xl
+        Card
+          Text "5" size=xl
+    Button "Next slide" label=hidden
+      Icon "chevron-right"

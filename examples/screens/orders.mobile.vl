@@ -1,0 +1,37 @@
+screen "Orders"
+
+summary "Order list for a narrow screen, with the filters in a sheet"
+
+View
+  Stack column gap=md padding=md
+    Stack row between
+      Text "Orders" size=xl
+      Button "Filters"
+    Text "No orders match these filters"
+    Scroll vertical height=full
+      List "Recent orders" label=hidden
+        Card
+          Stack row between
+            Text "#1042"
+            Badge "Open"
+          Text "Mina Park"
+          Stack row between
+            Text "$84.00"
+            Button "View order"
+        Card
+          Stack row between
+            Text "#1041"
+            Badge "Shipped"
+          Text "Jonas Weber"
+          Stack row between
+            Text "$132.50"
+            Button "View order"
+  Overlay "Filters" placement=bottom
+    Form
+      Stack column gap=md
+        Input "Search orders"
+        Select "Status"
+          Option "All"
+          Option "Open"
+          Option "Shipped"
+        Button "Apply filters" width=full

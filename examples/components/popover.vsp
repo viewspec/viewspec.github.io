@@ -1,0 +1,16 @@
+screen "Popover"
+
+state
+  width: text
+  maxWidth: text
+  height: text
+  maxHeight: text
+
+when "Open popover" is pressed
+  toggle "Dimensions"
+
+when "Width", "Max. width", "Height", or "Max. height" changes
+  update width
+  update maxWidth
+  update height
+  update maxHeight

@@ -1,0 +1,26 @@
+screen "Product Catalog"
+
+resource Products
+
+shared ProductFilterState
+  searchProducts: text
+  category: optional text
+
+form ProductFilterForm @applyProductFilters
+  field searchProducts
+    label "Search products"
+  field category
+    label "Category"
+
+when "View Details" is pressed
+  transition "Product Detail"
+
+action applyProductFilters
+  input
+    searchProducts
+    category
+  success
+    invalidate Products
+  exception
+    network
+      message "Unable to refresh products"

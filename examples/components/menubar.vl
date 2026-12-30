@@ -1,0 +1,65 @@
+screen "Menubar"
+
+summary "Application menus in a row"
+
+View
+  Stack row gap=none
+    Button "File"
+    Button "Edit"
+    Button "View"
+    Button "Profiles"
+  Overlay "File" placement=anchor label=hidden
+    Button "New Tab"
+      Badge "⌘T"
+    Button "New Window"
+      Badge "⌘N"
+    Button "New Incognito Window"
+    Divider
+    Button "Share"
+      Icon "chevron-right"
+    Divider
+    Button "Print..."
+      Badge "⌘P"
+  Overlay "Share" placement=anchor label=hidden
+    Button "Email link"
+    Button "Messages"
+    Button "Notes"
+  Overlay "Edit" placement=anchor label=hidden
+    Button "Undo"
+      Badge "⌘Z"
+    Button "Redo"
+      Badge "⇧⌘Z"
+    Divider
+    Button "Find"
+      Icon "chevron-right"
+    Divider
+    Button "Cut"
+    Button "Copy"
+    Button "Paste"
+  Overlay "Find" placement=anchor label=hidden
+    Button "Search the web"
+    Divider
+    Button "Find..."
+    Button "Find Next"
+    Button "Find Previous"
+  Overlay "View" placement=anchor label=hidden
+    Checkbox "Bookmarks Bar"
+    Checkbox "Full URLs"
+    Divider
+    Button "Reload"
+      Badge "⌘R"
+    Button "Force Reload"
+      Badge "⇧⌘R"
+    Divider
+    Button "Toggle Fullscreen"
+    Divider
+    Button "Hide Sidebar"
+  Overlay "Profiles" placement=anchor label=hidden
+    Radio "Profile" label=hidden
+      Option "Andy"
+      Option "Benoit"
+      Option "Luis"
+    Divider
+    Button "Edit..."
+    Divider
+    Button "Add Profile..."

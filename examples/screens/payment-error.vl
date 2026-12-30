@@ -1,0 +1,13 @@
+screen "Payment Failed"
+
+summary "Recoverable payment error screen"
+
+View
+  Stack column center gap=md padding=lg
+    Text "Payment failed"
+    Text "Your card was not charged"
+    Form
+      Checkbox "Email receipt"
+      Button "Retry Payment"
+    Link "Use another payment method"
+    Link "Contact support"

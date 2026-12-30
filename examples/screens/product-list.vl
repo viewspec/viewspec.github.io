@@ -1,0 +1,23 @@
+screen "Product Catalog"
+
+summary "Merchandising screen with search, filters, and product cards"
+
+View
+  Stack column gap=lg padding=md
+    Text "Products"
+    Form
+      Input "Search products"
+      Select "Category"
+      Button "Apply Filters"
+    Scroll vertical
+      Grid columns=3 gap=md
+        Card
+          Image "Product image"
+          Text "Product name"
+          Text "$129.00"
+          Button "View Details"
+        Card
+          Image "Product image"
+          Text "Product name"
+          Text "$89.00"
+          Button "View Details"

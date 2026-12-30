@@ -1,0 +1,43 @@
+screen "Account Settings"
+
+shared AccountSettingsState
+  displayName: text
+  email: text
+  timezone: text
+  weeklySummaryEmail: boolean
+
+form AccountSettingsForm @saveAccountSettings
+  field displayName
+    label "Display name"
+    validation
+      required
+      max 80
+  field email
+    label "Email"
+    validation
+      required
+      email
+  field timezone
+    label "Timezone"
+    validation
+      required
+  field weeklySummaryEmail
+    label "Weekly summary email"
+
+when "Delete account" is pressed
+  do ask for confirmation, then delete the account
+
+action saveAccountSettings
+  input
+    displayName
+    email
+    timezone
+    weeklySummaryEmail
+  success
+    persist displayName
+    transition "Account Settings"
+  exception
+    validationFailed
+      message "Please review the highlighted settings"
+    network
+      message "Unable to save settings"

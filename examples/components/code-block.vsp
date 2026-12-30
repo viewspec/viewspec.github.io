@@ -1,0 +1,13 @@
+screen "Code Block"
+
+state
+  wrapsLines: boolean
+
+when "Wrap lines" is pressed
+  update wrapsLines
+
+when "Download" is pressed
+  do download the code as a file
+
+when "Copy" is pressed
+  do copy the code

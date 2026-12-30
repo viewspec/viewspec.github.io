@@ -1,0 +1,18 @@
+screen "Card"
+
+summary "A login form in a card"
+
+View
+  Card
+    Stack row between
+      Stack column gap=none
+        Text "Login to your account" size=lg
+        Text "Enter your email below to login to your account" size=sm
+      Button "Sign Up"
+    Form
+      Input "Email" placeholder="m@example.com"
+      Stack row end
+        Link "Forgot your password?"
+      Input "Password"
+      Button "Login" width=full
+      Button "Login with Google" width=full

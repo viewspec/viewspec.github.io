@@ -1,0 +1,5 @@
+screen "Analytics Card"
+
+resource Visitors
+
+show Visitors in "418.2K Visitors"

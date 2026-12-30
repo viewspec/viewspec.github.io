@@ -1,0 +1,14 @@
+screen "Account Settings"
+
+summary "User account settings with profile and notification preferences"
+
+View
+  Stack column gap=lg padding=md
+    Text "Account Settings"
+    Form
+      Input "Display name"
+      Input "Email"
+      Select "Timezone"
+      Checkbox "Weekly summary email"
+      Button "Save Settings"
+    Link "Delete account"

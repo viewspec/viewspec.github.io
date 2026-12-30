@@ -1,0 +1,10 @@
+screen "Badge"
+
+summary "Short labels for status and category"
+
+View
+  Stack row gap=sm
+    Badge "Badge"
+    Badge "Secondary"
+    Badge "Destructive"
+    Badge "Outline"

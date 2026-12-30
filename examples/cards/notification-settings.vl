@@ -1,0 +1,18 @@
+screen "Notification Settings"
+
+summary "Chooses which alerts to receive"
+
+View
+  Card
+    Text "Notifications" size=lg
+    Text "Choose which email and push alerts you want to receive." size=sm
+    Form
+      Checkbox "Transaction alerts"
+      Text "Deposits, withdrawals, and transfers." size=sm
+      Checkbox "Security alerts"
+      Text "Login attempts and account changes." size=sm
+      Checkbox "Goal milestones"
+      Text "Updates at 25%, 50%, 75%, and 100%." size=sm
+      Checkbox "Market updates"
+      Text "Daily portfolio summary and price alerts." size=sm
+      Button "Save Preferences" width=full

@@ -1,0 +1,7 @@
+screen "Label"
+
+state
+  acceptsTerms: boolean
+
+when "Accept terms and conditions" changes
+  update acceptsTerms

@@ -55,7 +55,7 @@ test("the hero says, shows, and names how Send behaves", () => {
     ko: "“전송 버튼은 입력창 안 오른쪽 아래에 고정해 줘. 입력창은 여섯 줄까지만 커지게. 입력창이 비어 있으면 전송은 못 누르게.”",
   };
   const lines = (text) => text.split("\n").map((line) => line.trim());
-  assert.ok(lines(readFileSync("examples/message-composer.vsp", "utf8")).includes(behavior), "message-composer.vsp");
+  assert.ok(lines(readFileSync("examples/patterns/message-composer.vsp", "utf8")).includes(behavior), "message-composer.vsp");
   for (const { language, html } of pages) {
     const end = html.indexOf('id="examples"');
     assert.notEqual(end, -1, `${language} examples`);
@@ -226,7 +226,7 @@ test("each example shows both files' exact text", () => {
     for (const [index, dialog] of dialogs.entries()) {
       const [name] = examples[index];
       const texts = codeTexts(dialog);
-      const files = [`${name}.vl`, `${name}.vsp`].map((file) => readFileSync(`examples/${file}`, "utf8").trimEnd());
+      const files = [`${name}.vl`, `${name}.vsp`].map((file) => readFileSync(`examples/patterns/${file}`, "utf8").trimEnd());
       assert.deepEqual(texts, files, `${language} ${name}`);
     }
   }

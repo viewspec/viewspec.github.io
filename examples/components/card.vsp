@@ -1,0 +1,18 @@
+screen "Card"
+
+form LoginForm @login
+  field email
+    label "Email"
+    validation
+      required
+      email
+  field password
+    label "Password"
+    type password
+    validation
+      required
+
+action login
+  input
+    email
+    password

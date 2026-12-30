@@ -1,0 +1,14 @@
+screen "Mobile Onboarding"
+
+summary "First-run onboarding flow for a mobile application"
+
+View
+  Stack column center gap=lg padding=lg
+    Image "Welcome illustration"
+    Text "Plan your work visually"
+    Text "Create shared UI documents before implementation"
+    Form
+      Input "Workspace name"
+      Select "Role"
+      Button "Continue"
+    Link "Skip for now"

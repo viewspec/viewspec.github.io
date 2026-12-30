@@ -1,0 +1,22 @@
+screen "Message Scroller"
+
+resource Messages
+
+show "Morning, shadcn!" when Messages is empty
+show "What are we working on today? Press send to start a new conversation" when Messages is empty
+
+when "Reset conversation" is pressed
+  invalidate Messages
+
+when "Reset conversation" is pointed at or focused
+  open "Reset"
+
+when "Add files" is pressed
+  toggle "Add files"
+
+when "Send" is pressed
+  do send the next message
+  invalidate Messages
+
+when "Scroll to end" is pressed
+  do scroll to the last message

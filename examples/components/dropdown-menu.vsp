@@ -1,0 +1,7 @@
+screen "Dropdown Menu"
+
+when "Open" is pressed
+  toggle "My Account"
+
+when "Invite users" is pointed at or pressed
+  open "Invite users"

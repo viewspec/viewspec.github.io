@@ -1,0 +1,11 @@
+screen "Command"
+
+state
+  query: text
+  matchingCommands: list of text
+
+show "No results found." when matchingCommands is empty
+
+when "Command" changes
+  update query
+  update matchingCommands

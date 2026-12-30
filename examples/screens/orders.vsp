@@ -1,0 +1,34 @@
+screen "Orders"
+
+resource Orders
+
+form OrderFilterForm @applyFilters
+  field search
+    label "Search orders"
+  field status
+    label "Status"
+
+show each item in Orders like the samples in "Recent orders"
+show "No orders match these filters" when Orders is empty
+
+disable "Export" when Orders is empty
+
+when "Filters" is pressed
+  open "Filters"
+
+when "View order" is pressed
+  transition "Order Detail"
+
+when "Export" is pressed
+  do download the listed orders as a file
+
+action applyFilters
+  input
+    search
+    status
+  success
+    invalidate Orders
+    close "Filters"
+  exception
+    network
+      message "Unable to load orders"

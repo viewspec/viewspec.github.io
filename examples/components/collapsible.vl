@@ -1,0 +1,21 @@
+screen "Collapsible"
+
+summary "An order with details that can be hidden"
+
+View
+  Stack column gap=sm
+    Stack row between
+      Text "Order #4189"
+      Button "Toggle details" label=hidden
+        Icon "chevrons-up-down"
+    Card
+      Stack row between
+        Text "Status"
+        Text "Shipped"
+    Section "Order details" label=hidden
+      Card
+        Text "Shipping address"
+        Text "100 Market St, San Francisco" size=sm
+      Card
+        Text "Items"
+        Text "2x Studio Headphones" size=sm

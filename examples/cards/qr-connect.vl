@@ -1,0 +1,10 @@
+screen "QR Connect"
+
+summary "Links a phone by scanning a code"
+
+View
+  Card
+    Stack column center gap=md
+      Image "Connect device QR code" ratio=1:1 width=sm
+      Text "Scan to connect your mobile device" size=lg
+      Text "Open the Ledger mobile app and scan this code to link your device." size=sm

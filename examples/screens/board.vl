@@ -1,0 +1,23 @@
+screen "Project Board"
+
+summary "Kanban board with task columns and quick task creation"
+
+View
+  Stack column gap=md padding=md
+    Text "Project Board"
+    Form
+      Input "Task title"
+      Input "Assignee"
+      Button "Add Task"
+    Scroll horizontal
+      Grid columns=3 gap=md
+        Card
+          List "Todo"
+            Text "Draft spec"
+            Text "Review examples"
+        Card
+          List "Doing"
+            Text "Implement parser"
+        Card
+          List "Done"
+            Text "Create repository"

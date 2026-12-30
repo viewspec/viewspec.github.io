@@ -1,0 +1,44 @@
+screen "Data Table"
+
+resource Payments
+
+state
+  emailFilter: text
+  sortsByEmailAscending: optional boolean
+  selectedPayments: list of Payments
+  visibleColumns: list of text
+  page: number
+
+show each item in Payments like the samples in "Payments"
+show "No results." when Payments is empty
+
+when "Email filter" changes
+  update emailFilter
+
+when "Columns" is pressed
+  toggle "Visible columns"
+
+when "Email" is pressed
+  update sortsByEmailAscending
+
+when "Select all" changes
+  update selectedPayments "all payments, or none"
+
+when "Select row" changes
+  update selectedPayments "add or remove that payment"
+
+when "status", "email", or "amount" changes
+  update visibleColumns
+
+when "Open menu" is pressed
+  open "Actions"
+
+when "Copy payment ID" is pressed
+  do copy the ID of the payment whose menu is open
+  close "Actions"
+
+when "Previous" is pressed
+  update page "1 less"
+
+when "Next" is pressed
+  update page "1 more"

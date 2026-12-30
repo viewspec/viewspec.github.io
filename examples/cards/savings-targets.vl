@@ -1,0 +1,24 @@
+screen "Savings Targets"
+
+summary "Progress toward each savings goal"
+
+View
+  Card
+    Text "Savings Targets" size=lg
+    Text "Active milestones for 2024 across your portfolio. Monitor how close you are to each savings goal." size=sm
+    List "Savings goals" label=hidden
+      Card
+        Text "Retirement" size=sm
+        Text "$420,000" size=xl
+        Progress "Retirement savings progress" label=hidden value=65 width=full
+        Stack row between
+          Text "65% achieved" size=sm
+          Text "$273,000" size=sm
+      Card
+        Text "Real Estate" size=sm
+        Text "$85,000" size=xl
+        Progress "Real estate savings progress" label=hidden value=32 width=full
+        Stack row between
+          Text "32% achieved" size=sm
+          Text "$27,200" size=sm
+    Text "You have not met your targets for this year." size=sm

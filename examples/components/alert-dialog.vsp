@@ -1,0 +1,10 @@
+screen "Alert Dialog"
+
+when "Show Dialog" is pressed
+  open "Are you absolutely sure?"
+
+when "Cancel" is pressed
+  close "Are you absolutely sure?"
+
+when "Continue" is pressed
+  close "Are you absolutely sure?"

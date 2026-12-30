@@ -1,0 +1,36 @@
+screen "Attachment"
+
+summary "Files that are attached or still uploading"
+
+View
+  Stack column gap=md
+    Scroll horizontal
+      Stack row gap=sm
+        Card
+          Image "Workspace" ratio=1:1 width=full
+          Text "workspace.png"
+          Text "PNG · 820 KB" size=sm
+        Card
+          Image "Desk" ratio=1:1 width=full
+          Text "desk-reference.jpg"
+          Text "JPG · 1.1 MB" size=sm
+        Card
+          Image "Office" ratio=1:1 width=full
+          Text "office-reference.jpg"
+          Text "JPG · 940 KB" size=sm
+    Card
+      Stack row gap=sm
+        Progress "Loading" label=hidden
+        Stack column gap=none width=full
+          Text "sales-dashboard.pdf"
+          Text "Uploading · 64%" size=sm
+        Button "Cancel upload" label=hidden
+          Icon "x"
+    Card
+      Stack row gap=sm
+        Icon "file-code"
+        Stack column gap=none width=full
+          Text "message-renderer.tsx"
+          Text "TypeScript · 12 KB" size=sm
+        Button "Remove message-renderer.tsx" label=hidden
+          Icon "x"

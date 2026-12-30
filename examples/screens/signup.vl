@@ -1,0 +1,14 @@
+screen "Sign Up"
+
+summary "New user registration screen"
+
+View
+  Stack column center gap=md
+    Text "Create Account"
+    Form
+      Input "Name"
+      Input "Email"
+      Input "Password"
+      Input "Confirm Password"
+      Button "Sign Up"
+    Link "Already have an account?"

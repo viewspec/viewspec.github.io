@@ -1,0 +1,21 @@
+screen "Claimable Balance"
+
+summary "How much can be paid out and why"
+
+View
+  Card
+    Text "Claimable Balance" size=sm
+    Text "$1,211.29" size=xl
+    Badge "Pending Setup"
+    Card
+      Stack row between
+        Text "Net Royalties"
+        Text "$1,248.75"
+      Stack row between
+        Text "Processing Fee"
+        Text "-$37.46"
+      Divider
+      Stack row between
+        Text "Total Ready to Claim"
+        Text "$1,211.29 USD"
+    Text "Once your bank is connected, balances over $10.00 are automatically eligible for monthly distribution on the 15th of each month." size=sm
