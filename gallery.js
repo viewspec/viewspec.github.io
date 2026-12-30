@@ -32,8 +32,8 @@ function read(group, name, live) {
   const word = module.match(/^export const word = "(.*)";$/m)?.[1];
   if (!word || !files.some(([, text]) => text.includes(word))) throw new Error(`live/${id}.tsx: export a word that its example holds`);
   const extraData = /^export const extraData = true;$/m.test(module);
-  const minWidth = module.match(/^export const minWidth = (\d+);$/m)?.[1];
-  return { ...example, files, word, extraData, minWidth, width, height, exceptions: [...new Set(exceptionNames(spec.nodes))] };
+  const [minWidth, minHeight] = ["minWidth", "minHeight"].map((name) => module.match(new RegExp(`^export const ${name} = (\\d+);$`, "m"))?.[1]);
+  return { ...example, files, word, extraData, minWidth, minHeight, width, height, exceptions: [...new Set(exceptionNames(spec.nodes))] };
 }
 
 const fill = (text, file) => text.replace("{file}", file);
@@ -131,12 +131,13 @@ ${groups.map(section).join("\n")}`,
   });
 }
 
-function detail(language, { id, title, summary, files, extraData, minWidth, exceptions }) {
+function detail(language, { id, title, summary, files, extraData, minWidth, minHeight, exceptions }) {
   const page = content[language];
   const text = page.gallery;
   const layouts = files.length > 2;
   const name = escape(title);
-  const frame = `<iframe title="${text.frame}: ${name}" src="/live/${id}/"${minWidth ? ` style="--min-width: ${minWidth}px"` : ""}></iframe>`;
+  const style = [minWidth && `--min-width: ${minWidth}px`, minHeight && `min-height: ${minHeight}px`].filter(Boolean).join("; ");
+  const frame = `<iframe title="${text.frame}: ${name}" src="/live/${id}/"${style ? ` style="${style}"` : ""}></iframe>`;
   const file = ([fileName, source], index) => `<div class="file"${layouts && index < 2 ? ` data-layout="${index ? "narrow" : "wide"}"` : ""}>
 <div class="name"><p><code>${fileName}</code></p><p class="copy-status" role="status"></p><button type="button" aria-label="${fill(text.copyFile, fileName)}" data-copy="${escape(source)}" data-copied="${fill(text.copied, fileName)}">${page.copy}</button></div>
 ${code(highlight(source), fileName)}

@@ -54,7 +54,7 @@
 .name button { min-width: 72px; padding-inline: 16px; font-size: var(--text-small); font-weight: 700; }
 .name .copy-status { flex: 1; min-height: 0; margin: 0; font-weight: 400; text-align: end; }
 
-@media (max-width: 40em) { .scroller iframe[style] { min-width: 0; } }
+@media (max-width: 40em) { .scroller iframe[style*="--min-width"] { min-width: 0; } }
 @media (hover: hover) {
   .filters label:not(:has(:checked)):hover { background: var(--code-button); }
   .cards article:hover h3 a { text-decoration-thickness: 3px; }

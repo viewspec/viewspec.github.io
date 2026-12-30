@@ -135,6 +135,7 @@ function DrawerDemo() {
 }
 
 export const word = "Drawer";
+export const minHeight = 550;
 
 export default function Screen() {
   return (

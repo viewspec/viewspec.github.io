@@ -414,6 +414,31 @@ test.describe("example page", () => {
     expect({ frame, content }).toEqual({ frame: 720, content: 720 });
   });
 
+  for (const [width, height] of [[1280, 900], [375, 812], [320, 568]]) {
+    test(`at ${width}x${height} the open drawer's Submit and Cancel are inside the live frame, and Cancel closes it`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, "/examples/components/drawer/");
+      const screen = liveFrame(page, "Drawer");
+      await screen.getByRole("button", { name: "Open Drawer", exact: true }).click();
+      const drawer = screen.getByRole("dialog");
+      await expect(drawer).toBeVisible();
+      /** As a user does, scrolls the outer page until the live frame is in view. */
+      await page.locator('iframe[title="Live screen: Drawer"]').evaluate((frame) => frame.scrollIntoView({ block: "end" }));
+      const cancel = drawer.getByRole("button", { name: "Cancel", exact: true });
+      for (const name of ["Submit", "Cancel"]) {
+        const button = drawer.getByRole("button", { name, exact: true });
+        const outsideFrame = () =>
+          button.evaluate((element) => {
+            const { top, right, bottom, left } = element.getBoundingClientRect();
+            return Math.round(Math.max(0, -top, -left, bottom - innerHeight, right - innerWidth));
+          });
+        await expect.soft.poll(outsideFrame, `px of ${name} outside the frame`).toBe(0);
+      }
+      await cancel.click({ timeout: 5_000 });
+      await expect(drawer).toBeHidden();
+    });
+  }
+
   for (const [root, frameName] of [["/", "Live screen"], ["/ko/", "실제 화면"]]) {
     test(`${root}: the sidebar demo gets its desktop width, scrolling sideways in its frame, except on a phone`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
