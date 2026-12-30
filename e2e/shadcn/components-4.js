@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { expectBackFrom } from "../screen.js";
+import { expectBackFrom, pressUnpointed } from "../screen.js";
 
 const text = (page, value) => page.getByText(value, { exact: true });
 const item = (page, name) => page.getByRole("menuitem", { name, exact: true });
@@ -42,11 +42,8 @@ const pointedOrPressed = (menu, sub, held) => async (page) => {
   await expect(item(page, held)).toBeVisible();
   await page.reload();
   await openMenu(page, menu);
-  await item(page, sub).click();
-  await expect(item(page, held)).toBeVisible();
+  await pressUnpointed(page, item(page, sub), item(page, held));
 };
-
-const shortcutReason = "The original item holds this text and its shortcut in one element; a state finds the item by its role.";
 
 const statuses = ["Select status", "Todo", "In Progress", "Done", "Cancelled"];
 const nativeReason = "The platform draws the native list; a state checks the options of the select.";
@@ -148,13 +145,6 @@ export default {
     ],
     hidden: {
       Profile: "The original radio group has no name.",
-      "New Tab": shortcutReason,
-      "New Window": shortcutReason,
-      "Print...": shortcutReason,
-      Undo: shortcutReason,
-      Redo: shortcutReason,
-      Reload: shortcutReason,
-      "Force Reload": shortcutReason,
     },
     when: {
       'when "File" is pressed': toggleMenu("File", (page) => item(page, "New Incognito Window")),
@@ -190,8 +180,7 @@ export default {
         await expect(held).toBeHidden();
         await openStarted(page);
         await page.reload();
-        await page.getByRole("button", { name: "Getting started" }).click();
-        await expect(held).toBeVisible();
+        await pressUnpointed(page, page.getByRole("button", { name: "Getting started" }), held);
       },
       'when "Components" is pointed at or pressed': async (page) => {
         const held = link(page, /^Alert Dialog/);
@@ -200,8 +189,7 @@ export default {
         await openComponents(page);
         await expect(link(page, /^Introduction/)).toBeHidden();
         await page.reload();
-        await page.getByRole("button", { name: "Components" }).click();
-        await expect(held).toBeVisible();
+        await pressUnpointed(page, page.getByRole("button", { name: "Components" }), held);
       },
       'when "Docs" or "Introduction" is pressed': async (page) => {
         await link(page, "Docs").click();

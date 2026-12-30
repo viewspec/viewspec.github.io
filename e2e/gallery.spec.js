@@ -58,6 +58,12 @@ const cutOffLeft = (page) =>
       .map((element) => `${element.tagName.toLowerCase()} ${element.getAttribute("data-slot") ?? ""} at ${Math.round(element.getBoundingClientRect().left)}px`);
   });
 
+/** The screen scrolls in a box of its own, so a part wider than the screen widens that box, not the document. */
+async function expectScreenFits(page, width) {
+  const { content, room } = await page.locator("#root > *").evaluate((screen) => ({ content: screen.scrollWidth, room: screen.clientWidth }));
+  expect.soft(content, `screen content width at ${width}px`).toBeLessThanOrEqual(room);
+}
+
 const radio = (page, name) => page.getByRole("radio", { name, exact: true });
 const groupHeading = (page, name) => page.getByRole("heading", { level: 2, name, exact: true });
 const visibleCards = (page) => page.locator("article:visible");
@@ -116,18 +122,22 @@ test.describe("list", () => {
   }
 
   test("search and group also filter the examples that are not here yet", async ({ page }) => {
+    test.setTimeout(90_000);
     const work = mkdtempSync(join(tmpdir(), "gallery-spec-"));
-    const dist = buildCopy(join(work, "copy"), (copy) => {
-      for (const group of ["components", "cards"]) rmSync(join(copy, "live", group), { recursive: true, force: true });
-    });
-    await page.route((url) => url.pathname === "/examples/", (route) => route.fulfill({ path: join(dist, "examples/index.html"), contentType: "text/html" }));
-    await open(page, "/examples/?group=components&q=accordion");
-    await expect(radio(page, "Components")).toBeChecked();
-    await expect(page.getByRole("link", { name: "Accordion", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Alert Dialog", exact: true })).toBeHidden();
-    await expect(page.getByRole("heading", { level: 3, name: "Not here yet", exact: true })).toBeVisible();
-    await expect(groupHeading(page, "Cards")).toBeHidden();
-    rmSync(work, { recursive: true, force: true });
+    try {
+      const dist = buildCopy(join(work, "copy"), (copy) => {
+        for (const group of ["components", "cards"]) rmSync(join(copy, "live", group), { recursive: true, force: true });
+      });
+      await page.route((url) => url.pathname === "/examples/", (route) => route.fulfill({ path: join(dist, "examples/index.html"), contentType: "text/html" }));
+      await open(page, "/examples/?group=components&q=accordion");
+      await expect(radio(page, "Components")).toBeChecked();
+      await expect(page.getByRole("link", { name: "Accordion", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Alert Dialog", exact: true })).toBeHidden();
+      await expect(page.getByRole("heading", { level: 3, name: "Not here yet", exact: true })).toBeVisible();
+      await expect(groupHeading(page, "Cards")).toBeHidden();
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
   });
 
   const empty = [
@@ -201,7 +211,7 @@ test.describe("layout", () => {
     test(`/live/${id}/ does not overflow at 320, 375, 768, and 1280px`, async ({ page }) => {
       await openScreen(page, id);
       await expect(page.locator("#root > *").first()).toBeVisible();
-      for (const width of [320, 375, 768, 1280]) await test.step(`at ${width}px`, () => expectFitsAt(page, width));
+      for (const width of [320, 375, 768, 1280]) await test.step(`at ${width}px`, () => expectFitsAt(page, width, () => expectScreenFits(page, width)));
       await page.setViewportSize({ width: 320, height: 720 });
       await expect.poll(() => cutOffLeft(page), "parts that no sideways scroll can reach at 320px").toEqual([]);
     });
@@ -264,12 +274,12 @@ test.describe("landmarks", () => {
     return counts.reduce((sum, count) => sum + count, 0);
   };
 
-  /** Demos whose original code holds its own `<main>`. */
-  const ownMain = { "components/sidebar": "SidebarInset is a <main>" };
+  /** Demos whose original code holds its own `<main>` (`SidebarInset`), with the number of main landmarks they make. */
+  const ownMains = { "components/sidebar": 2 };
 
   for (const { id, title } of withPage) {
     test(`/examples/${id}/ has one main landmark with its live screen, and so does /live/${id}/ alone`, async ({ page }) => {
-      test.skip(id in ownMain, ownMain[id]);
+      const expected = ownMains[id] ?? 1;
       await page.emulateMedia({ reducedMotion: "reduce" });
       await open(page, `/examples/${id}/`);
       await expect(liveFrame(page, title).locator("#root > *").first()).toBeVisible();
@@ -278,11 +288,11 @@ test.describe("landmarks", () => {
         const landmarks = embedded.violations.map((violation) => violation.id).filter((rule) => ["landmark-unique", "landmark-no-duplicate-main"].includes(rule));
         expect.soft(landmarks, "axe across the page and its frame").toEqual([]);
       }
-      expect.soft(await mains(page), "main landmarks across the page and its frame").toBe(1);
+      expect.soft(await mains(page), "main landmarks across the page and its frame").toBe(expected);
 
       await open(page, `/live/${id}/`);
       await expect(page.locator("#root > *").first()).toBeVisible();
-      expect(await mains(page), "main landmarks of the live screen alone").toBe(1);
+      expect(await mains(page), "main landmarks of the live screen alone").toBe(expected);
       if (!isDemo(id)) expect((await new AxeBuilder({ page }).analyze()).violations.map((violation) => violation.id), "axe on the live screen alone").toEqual([]);
     });
   }

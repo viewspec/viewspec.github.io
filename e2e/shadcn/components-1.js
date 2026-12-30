@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { expectStaysOpen } from "../screen.js";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
@@ -64,7 +65,7 @@ export default {
       'when "Continue" is pressed': async (page) => {
         await showDialog(page);
         await button(page, "Continue").click();
-        await expect(alertDialog(page)).toBeVisible();
+        await expectStaysOpen(alertDialog(page));
       },
     },
     differs: {

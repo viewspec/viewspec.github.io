@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { pressUnpointed } from "../screen.js";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const text = (page, value) => page.getByText(value, { exact: true });
@@ -71,9 +72,7 @@ export default {
         await openLabels(page);
         await page.reload();
         await openOptions(page);
-        await expect(radio(page, "Personal")).toBeHidden();
-        await item(page, "Label As...").click();
-        await expect(radio(page, "Personal")).toBeVisible();
+        await pressUnpointed(page, item(page, "Label As..."), radio(page, "Personal"));
       },
       'when "Label" changes': async (page) => {
         await openLabels(page);
@@ -81,7 +80,7 @@ export default {
         await radio(page, "Work").click();
         await expect(radio(page, "Work")).toBeChecked();
         await expect(radio(page, "Personal")).not.toBeChecked();
-        await expect(item(page, "Mark as Read")).toBeVisible();
+        await expect(page.locator('[role="menu"][data-open]'), "both menus stay open").toHaveCount(2);
       },
     },
     differs: { 'when "Label" changes': "The original radio items do not close their menus when picked." },
@@ -240,8 +239,7 @@ export default {
         await expect(text(page, "Save Page...")).toBeVisible();
         await page.reload();
         await openContextMenu(page);
-        await text(page, "More Tools").click();
-        await expect(text(page, "Save Page...")).toBeVisible();
+        await pressUnpointed(page, item(page, "More Tools"), text(page, "Save Page..."));
       },
     },
   },

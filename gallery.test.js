@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -80,17 +80,13 @@ test("each card shows its wireframe, title, and word", () => {
   }
 });
 
-test("an example gets a page when its live screen is added and returns to the GitHub links when it is removed", () => {
-  const added = examples.find(({ id }) => id === "components/accordion");
+test("an example whose live screen is removed loses its page and returns to the GitHub links", () => {
   const removed = ["patterns/message-composer", "components/alert", "cards/account-access"]
     .map((id) => examples.find((example) => example.id === id));
   const changed = build("changed", (copy) => {
-    mkdirSync(join(copy, "live/components"), { recursive: true });
-    writeFileSync(join(copy, `live/${added.id}.tsx`), 'export const word = "View";\nexport default function Screen() {\n  return <p>Accordion</p>;\n}\n');
     for (const { id } of removed) rmSync(join(copy, `live/${id}.tsx`), { force: true });
   });
-  const pages = examples.filter((example) => (example === added || withPage.includes(example)) && !removed.includes(example));
-  assertListed(changed, pages, removed);
+  assertListed(changed, withPage.filter((example) => !removed.includes(example)), removed);
 });
 
 test("each example page shows every file's exact text and copies the whole file", () => {

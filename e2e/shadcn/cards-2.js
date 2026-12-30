@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { expectStaysOpen } from "../screen.js";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const item = (page, name) => page.getByRole("menuitem", { name, exact: true });
@@ -85,7 +86,7 @@ export default {
       'when "Allow" is pressed': async (page) => {
         await openDialog(page);
         await button(page, "Allow").click();
-        await expect(dialog(page)).toBeVisible();
+        await expectStaysOpen(dialog(page));
       },
       'when "Open quick actions" is pressed': toggleMenu("Open quick actions", "Delete Conversation"),
     },

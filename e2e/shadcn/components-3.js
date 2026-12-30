@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { pressUnpointed } from "../screen.js";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const text = (page, value) => page.getByText(value, { exact: true });
@@ -225,8 +226,7 @@ export default {
         await expect(item(page, "Message")).toBeVisible();
         await page.reload();
         await openAccount(page);
-        await item(page, "Invite users").click();
-        await expect(item(page, "Message")).toBeVisible();
+        await pressUnpointed(page, item(page, "Invite users"), item(page, "Message"));
       },
     },
   },

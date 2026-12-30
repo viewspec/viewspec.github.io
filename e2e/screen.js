@@ -37,6 +37,21 @@ export async function expectFailed(page, message) {
   await expect(anyNextScreen(page)).toHaveCount(0);
 }
 
+/** Presses `trigger` from the keyboard, with the pointer out of the way, so that pointing at it cannot be what shows `held`. */
+export async function pressUnpointed(page, trigger, held) {
+  await page.mouse.move(0, 0);
+  await trigger.focus();
+  await expect(held).toBeHidden();
+  await trigger.press("Enter");
+  await expect(held).toBeVisible();
+}
+
+/** A popup that is closing stays visible while its exit animation runs, so an open one is told apart by its state attribute. */
+export async function expectStaysOpen(popup) {
+  await expect(popup).toHaveAttribute("data-open", "");
+  await expect(popup).toBeVisible();
+}
+
 /** Picks an option of the select named `label`. */
 export async function choose(page, label, option) {
   await page.getByRole("combobox", { name: label, exact: true }).click();
