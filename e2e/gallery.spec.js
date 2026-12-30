@@ -180,7 +180,7 @@ test.describe("loading", () => {
       await open(page, `/examples/${id}/`);
       await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
       await expect(page.locator(`iframe[title="Live screen: ${title}"]`)).toHaveAttribute("src", `/live/${id}/`);
-      await expect(liveFrame(page, title).getByRole("main")).toBeVisible();
+      await expect(liveFrame(page, title).locator("#root > *").first()).toBeVisible();
       await page.waitForLoadState("networkidle");
       const entries = paths.filter((path) => /^\/live\/(assets\/)?(screens|patterns|components|cards)\//.test(path));
       expect([...new Set(entries)].sort()).toEqual([`/live/${id}/`, `/live/assets/${id}.js`].sort());
@@ -190,6 +190,30 @@ test.describe("loading", () => {
       await expect(result).toHaveValue("");
       await expect(result.getByRole("option")).toHaveText(["Success", ...exceptions]);
       for (const name of exceptions) await result.selectOption(name);
+    });
+  }
+});
+
+test.describe("landmarks", () => {
+  const mains = async (page) => {
+    const counts = await Promise.all(page.frames().map((frame) => frame.getByRole("main").count()));
+    return counts.reduce((sum, count) => sum + count, 0);
+  };
+
+  for (const { id, title } of withPage) {
+    test(`/examples/${id}/ has one main landmark with its live screen, and so does /live/${id}/ alone`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, `/examples/${id}/`);
+      await expect(liveFrame(page, title).locator("#root > *").first()).toBeVisible();
+      const embedded = await new AxeBuilder({ page }).analyze();
+      const landmarks = embedded.violations.map((violation) => violation.id).filter((rule) => ["landmark-unique", "landmark-no-duplicate-main"].includes(rule));
+      expect.soft(landmarks, "axe across the page and its frame").toEqual([]);
+      expect.soft(await mains(page), "main landmarks across the page and its frame").toBe(1);
+
+      await open(page, `/live/${id}/`);
+      await expect(page.locator("#root > *").first()).toBeVisible();
+      expect(await mains(page), "main landmarks of the live screen alone").toBe(1);
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((violation) => violation.id), "axe on the live screen alone").toEqual([]);
     });
   }
 });

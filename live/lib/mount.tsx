@@ -9,7 +9,8 @@ export const useScreenTransition = () => useContext(Transition);
 
 function App({ Screen }: { Screen: ComponentType }) {
   const [next, setNext] = useState<string>();
-  const main = useRef<HTMLElement>(null);
+  const Page = window.self === window.top ? "main" : "div";
+  const page = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const go = (screen: string | undefined) => {
@@ -17,11 +18,11 @@ function App({ Screen }: { Screen: ComponentType }) {
     setNext(screen);
   };
   useEffect(() => {
-    if (moved.current) (next === undefined ? main : heading).current?.focus();
+    if (moved.current) (next === undefined ? page : heading).current?.focus();
   }, [next]);
   return (
     <Transition value={go}>
-      <main ref={main} tabIndex={-1} className="h-dvh overflow-y-auto outline-none">
+      <Page ref={page} tabIndex={-1} className="h-dvh overflow-y-auto outline-none">
         {next === undefined ? (
           <Screen />
         ) : (
@@ -34,7 +35,7 @@ function App({ Screen }: { Screen: ComponentType }) {
             </Button>
           </div>
         )}
-      </main>
+      </Page>
     </Transition>
   );
 }
