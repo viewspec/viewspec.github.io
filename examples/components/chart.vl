@@ -1,0 +1,16 @@
+screen "Chart"
+
+summary "A bar chart that switches between two series"
+
+View
+  Card
+    Stack row between
+      Stack column gap=none
+        Text "Bar Chart - Interactive" size=lg
+        Text "Showing total visitors for the last 3 months" size=sm
+      Stack row gap=none
+        Button "Desktop"
+          Text "7,186"
+        Button "Mobile"
+          Text "7,250"
+    Chart "Visitors per day" kind=bar label=hidden width=full

@@ -1,0 +1,15 @@
+screen "Account Access"
+
+form CredentialsForm @updateSecurity
+  field emailAddress
+    label "Email Address"
+    validation
+      email
+  field currentPassword
+    label "Current Password"
+    type password
+
+action updateSecurity
+  input
+    emailAddress
+    currentPassword

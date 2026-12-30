@@ -1,0 +1,7 @@
+screen "Input Group"
+
+state
+  query: text
+
+when "Search" changes
+  update query

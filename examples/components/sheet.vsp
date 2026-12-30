@@ -1,0 +1,18 @@
+screen "Sheet"
+
+form ProfileForm @saveProfile
+  field name
+    label "Name"
+  field username
+    label "Username"
+
+when "Open" is pressed
+  open "Edit profile"
+
+when "Close" is pressed
+  close "Edit profile"
+
+action saveProfile
+  input
+    name
+    username

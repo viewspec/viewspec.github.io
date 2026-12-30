@@ -1,0 +1,7 @@
+screen "Textarea"
+
+state
+  message: text
+
+when "Message" changes
+  update message

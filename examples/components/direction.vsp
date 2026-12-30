@@ -1,0 +1,18 @@
+screen "Direction"
+
+form LoginForm @login
+  field email
+    label "البريد الإلكتروني"
+    validation
+      required
+      email
+  field password
+    label "كلمة المرور"
+    type password
+    validation
+      required
+
+action login
+  input
+    email
+    password

@@ -1,0 +1,7 @@
+screen "Toggle"
+
+state
+  isBookmarked: boolean
+
+when "Bookmark" is pressed
+  update isBookmarked

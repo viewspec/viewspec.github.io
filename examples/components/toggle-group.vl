@@ -1,0 +1,12 @@
+screen "Toggle Group"
+
+summary "Text styles that can be combined"
+
+View
+  Stack row gap=none
+    Button "Toggle bold" label=hidden
+      Icon "bold"
+    Button "Toggle italic" label=hidden
+      Icon "italic"
+    Button "Toggle strikethrough" label=hidden
+      Icon "underline"

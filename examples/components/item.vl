@@ -1,0 +1,16 @@
+screen "Item"
+
+summary "Rows with media, text, and an action"
+
+View
+  Stack column gap=lg
+    Card
+      Stack row between
+        Stack column gap=none
+          Text "Basic Item"
+          Text "A simple item with title and description." size=sm
+        Button "Action"
+    Card
+      Link "Your profile has been verified." width=full
+        Icon "badge-check"
+        Icon "chevron-right"

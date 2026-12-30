@@ -1,0 +1,15 @@
+screen "Sheet"
+
+summary "Edits a profile in a panel at the side"
+
+View
+  Button "Open"
+  Overlay "Edit profile" placement=right
+    Text "Make changes to your profile here. Click save when you're done." size=sm
+    Form
+      Input "Name"
+      Input "Username"
+      Button "Save changes" width=full
+      Button "Close" width=full
+    Button "Close" label=hidden
+      Icon "x"

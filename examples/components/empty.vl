@@ -1,0 +1,14 @@
+screen "Empty"
+
+summary "What to do when there is nothing yet"
+
+View
+  Stack column center gap=md
+    Icon "folder-code"
+    Text "No Projects Yet" size=lg
+    Text "You haven't created any projects yet. Get started by creating your first project." size=sm
+    Stack row gap=sm
+      Button "Create Project"
+      Button "Import Project"
+    Link "Learn More"
+      Icon "arrow-up-right"

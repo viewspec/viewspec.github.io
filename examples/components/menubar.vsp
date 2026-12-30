@@ -1,0 +1,31 @@
+screen "Menubar"
+
+when "File" is pressed
+  toggle "File"
+  close "Edit"
+  close "View"
+  close "Profiles"
+
+when "Edit" is pressed
+  toggle "Edit"
+  close "File"
+  close "View"
+  close "Profiles"
+
+when "View" is pressed
+  toggle "View"
+  close "File"
+  close "Edit"
+  close "Profiles"
+
+when "Profiles" is pressed
+  toggle "Profiles"
+  close "File"
+  close "Edit"
+  close "View"
+
+when "Share" is pointed at or pressed
+  open "Share"
+
+when "Find" is pointed at or pressed
+  open "Find"

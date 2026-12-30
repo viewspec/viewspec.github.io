@@ -1,0 +1,6 @@
+screen "Textarea"
+
+summary "A message of several lines"
+
+View
+  TextArea "Message" label=hidden placeholder="Type your message here."

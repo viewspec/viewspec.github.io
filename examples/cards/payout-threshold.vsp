@@ -1,0 +1,12 @@
+screen "Payout Threshold"
+
+form PayoutThresholdForm @saveThreshold
+  field preferredCurrency
+    label "Preferred Currency"
+  field notes
+    label "Notes"
+
+action saveThreshold
+  input
+    preferredCurrency
+    notes

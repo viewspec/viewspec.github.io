@@ -1,0 +1,6 @@
+screen "Aspect Ratio"
+
+summary "A photo that keeps its proportions at any width"
+
+View
+  Image "Photo" ratio=16:9 width=full

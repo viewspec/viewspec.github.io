@@ -1,0 +1,4 @@
+screen "Payments"
+
+when "Account options" is pressed
+  toggle "Account options"

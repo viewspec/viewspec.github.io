@@ -1,0 +1,7 @@
+screen "Toggle"
+
+summary "A button that stays pressed"
+
+View
+  Button "Bookmark"
+    Icon "bookmark"

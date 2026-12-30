@@ -1,0 +1,7 @@
+screen "Input"
+
+state
+  apiKey: text
+
+when "API Key" changes
+  update apiKey

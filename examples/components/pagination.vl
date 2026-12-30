@@ -1,0 +1,14 @@
+screen "Pagination"
+
+summary "Moves between numbered pages"
+
+View
+  Stack row center gap=sm
+    Link "Previous"
+      Icon "chevron-left"
+    Link "1"
+    Link "2"
+    Link "3"
+    Text "…"
+    Link "Next"
+      Icon "chevron-right"

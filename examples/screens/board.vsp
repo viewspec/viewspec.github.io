@@ -1,0 +1,24 @@
+screen "Project Board"
+
+resource BoardTasks
+
+form QuickTaskForm @addTask
+  field taskTitle
+    label "Task title"
+    validation
+      required
+      max 120
+  field assignee
+    label "Assignee"
+
+action addTask
+  input
+    taskTitle
+    assignee
+  output
+    taskId
+  success
+    invalidate BoardTasks
+  exception
+    network
+      message "Unable to add task"

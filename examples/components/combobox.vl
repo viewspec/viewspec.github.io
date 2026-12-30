@@ -1,0 +1,17 @@
+screen "Combobox"
+
+summary "A text input that filters a list of choices"
+
+View
+  Stack row gap=none
+    Input "Framework" label=hidden placeholder="Select a framework" width=full
+    Button "Show frameworks" label=hidden
+      Icon "chevron-down"
+  Overlay "Frameworks" placement=anchor label=hidden
+    Text "No items found."
+    List "Matching frameworks" label=hidden
+      Button "Next.js"
+      Button "SvelteKit"
+      Button "Nuxt.js"
+      Button "Remix"
+      Button "Astro"

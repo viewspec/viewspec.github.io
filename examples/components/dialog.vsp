@@ -1,0 +1,18 @@
+screen "Dialog"
+
+form ProfileForm @saveProfile
+  field name
+    label "Name"
+  field username
+    label "Username"
+
+when "Open Dialog" is pressed
+  open "Edit profile"
+
+when "Cancel" or "Close" is pressed
+  close "Edit profile"
+
+action saveProfile
+  input
+    name
+    username

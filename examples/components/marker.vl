@@ -1,0 +1,14 @@
+screen "Marker"
+
+summary "Events between chat messages"
+
+View
+  Stack column gap=md
+    Stack row gap=sm
+      Icon "git-branch"
+      Text "Switched to a new branch" size=sm
+    Progress "Thinking..."
+    Divider "Conversation compacted"
+    Stack row gap=sm
+      Icon "search"
+      Text "Explored 4 files" size=sm

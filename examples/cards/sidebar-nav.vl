@@ -1,0 +1,58 @@
+screen "Sidebar Nav"
+
+summary "Navigation grouped into four blocks"
+
+View
+  Grid columns=2 gap=md
+    Card
+      Text "Overview" size=sm
+      List
+        Button "Analytics"
+          Icon "analytics"
+        Button "Transactions"
+          Icon "arrow-left-right"
+        Button "Investments"
+          Icon "trending-up"
+        Button "Accounts"
+          Icon "bank"
+        Button "Spending"
+          Icon "pie-chart"
+    Card
+      Text "Planning" size=sm
+      List
+        Button "Documents"
+          Icon "file"
+        Button "Budget"
+          Icon "wallet"
+        Button "Reports"
+          Icon "bar-chart"
+        Button "Goals"
+          Icon "target"
+        Button "Calendar"
+          Icon "calendar"
+    Card
+      Text "Support" size=sm
+      List
+        Button "Help Center"
+          Icon "help"
+        Button "Docs"
+          Icon "book"
+        Button "Contact Us"
+          Icon "message"
+        Button "Status"
+          Icon "activity"
+        Button "Community"
+          Icon "globe"
+    Card
+      Text "Account" size=sm
+      List
+        Button "Profile"
+          Icon "user"
+        Button "Billing"
+          Icon "credit-card"
+        Button "Notifications"
+          Icon "bell"
+        Button "Security"
+          Icon "shield"
+        Button "Appearance"
+          Icon "palette"

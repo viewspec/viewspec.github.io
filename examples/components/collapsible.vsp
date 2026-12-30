@@ -1,0 +1,4 @@
+screen "Collapsible"
+
+when "Toggle details" is pressed
+  toggle "Order details"

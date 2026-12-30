@@ -1,0 +1,6 @@
+screen "Slider"
+
+summary "Picks a number from 0 to 100"
+
+View
+  Slider "Amount" label=hidden value=75 width=full

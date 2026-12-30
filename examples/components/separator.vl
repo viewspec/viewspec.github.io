@@ -1,0 +1,11 @@
+screen "Separator"
+
+summary "A line between a title and its description"
+
+View
+  Stack column gap=md
+    Stack column gap=none
+      Text "shadcn/ui"
+      Text "The Foundation for your Design System" size=sm
+    Divider
+    Text "A set of beautifully designed components that you can customize, extend, and build on."

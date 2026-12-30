@@ -1,0 +1,5 @@
+screen "QR Connect"
+
+resource DeviceConnection
+
+show DeviceConnection in "Connect device QR code"

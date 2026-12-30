@@ -1,0 +1,35 @@
+screen "UI Elements"
+
+state
+  name: text
+  message: text
+  fruit: text
+  receivesEmailAlerts: boolean
+  showsCompactNotifications: boolean
+
+when "Name" changes
+  update name
+
+when "Message" changes
+  update message
+
+when "Fruit preference" changes
+  update fruit
+
+when "Enable email alerts" changes
+  update receivesEmailAlerts
+
+when "Enable compact notifications" changes
+  update showsCompactNotifications
+
+when "Alert Dialog" is pressed
+  open "Allow accessory to connect?"
+
+when "Don't allow" is pressed
+  close "Allow accessory to connect?"
+
+when "Allow" is pressed
+  close "Allow accessory to connect?"
+
+when "Open quick actions" is pressed
+  toggle "Quick Actions"

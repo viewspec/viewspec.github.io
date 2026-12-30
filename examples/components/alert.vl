@@ -1,0 +1,18 @@
+screen "Alert"
+
+summary "Messages that stay on the screen"
+
+View
+  Stack column gap=md
+    Card
+      Stack row gap=sm
+        Icon "circle-check"
+        Stack column gap=none width=full
+          Text "Payment successful"
+          Text "Your payment of $29.99 has been processed. A receipt has been sent to your email address." size=sm
+    Card
+      Stack row gap=sm
+        Icon "info"
+        Stack column gap=none width=full
+          Text "New feature available"
+          Text "We've added dark mode support. You can enable it in your account settings." size=sm

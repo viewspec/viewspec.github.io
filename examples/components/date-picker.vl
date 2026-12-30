@@ -1,0 +1,9 @@
+screen "Date Picker"
+
+summary "A button that opens a calendar"
+
+View
+  Button "Pick a date"
+    Icon "chevron-down"
+  Overlay "Calendar" placement=anchor label=hidden
+    Calendar "Date" label=hidden

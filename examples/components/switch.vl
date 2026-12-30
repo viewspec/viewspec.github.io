@@ -1,0 +1,6 @@
+screen "Switch"
+
+summary "Turns one setting on or off"
+
+View
+  Switch "Airplane Mode"

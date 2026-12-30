@@ -1,0 +1,19 @@
+screen "Drawer"
+
+summary "Adjusts a daily goal in a panel at the bottom"
+
+View
+  Button "Open Drawer"
+  Overlay "Move Goal" placement=bottom
+    Text "Set your daily activity goal." size=sm
+    Stack row between
+      Button "Decrease" label=hidden
+        Icon "minus"
+      Stack column center gap=none
+        Text "350" size=xl
+        Text "Calories/day" size=sm
+      Button "Increase" label=hidden
+        Icon "plus"
+    Chart "Goal history" kind=bar label=hidden width=full
+    Button "Submit" width=full
+    Button "Cancel" width=full

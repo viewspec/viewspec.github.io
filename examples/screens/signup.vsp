@@ -1,0 +1,50 @@
+screen "Sign Up"
+
+form SignUpForm @signUp
+  field name
+    label "Name"
+    validation
+      required
+  field email
+    label "Email"
+    validation
+      required
+      email
+  field password
+    label "Password"
+    type password
+    validation
+      required
+      min 8
+      regex "[0-9]"
+      regex "[a-z]"
+      regex "[A-Z]"
+      regex "[!@#]"
+  field confirmPassword
+    label "Confirm Password"
+    type password
+    validation
+      required
+      match password
+
+when "Already have an account?" is pressed
+  transition "Login"
+
+action signUp
+  input
+    name
+    email
+    password
+  output
+    accessToken
+    refreshToken
+    userId
+  success
+    persist accessToken
+    persist refreshToken
+    transition "Home"
+  exception
+    duplicatedEmail
+      message "This email is already registered"
+    network
+      message "Please check your connection"

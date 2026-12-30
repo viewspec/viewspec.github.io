@@ -1,0 +1,5 @@
+screen "Claimable Balance"
+
+resource ClaimableBalance
+
+show ClaimableBalance in "$1,211.29"

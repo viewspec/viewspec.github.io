@@ -1,0 +1,6 @@
+screen "Label"
+
+summary "A checkbox with its label"
+
+View
+  Checkbox "Accept terms and conditions"

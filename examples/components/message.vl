@@ -1,0 +1,29 @@
+screen "Message"
+
+summary "A conversation with avatars and delivery status"
+
+View
+  Stack column gap=md
+    Stack row end gap=sm
+      Card
+        Text "Deploying to prod real quick."
+      Image "@me" shape=circle
+    Stack row start gap=sm
+      Image "@rabbit" shape=circle
+      Card
+        Text "It's 4:55 PM. On a Friday."
+    Stack row end gap=sm
+      Stack column end gap=none
+        Card
+          Text "It's a one-line change."
+        Text "Delivered" size=sm
+      Image "@me" shape=circle
+    Stack row start gap=sm
+      Image "@rabbit" shape=circle
+      Stack column gap=sm
+        Card
+          Text "It's always a one-line change 😭."
+        Card
+          Text "Alright, let me take a look."
+          Badge "👍"
+    Text "Oliver is typing..." size=sm

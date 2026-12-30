@@ -1,0 +1,7 @@
+screen "Slider"
+
+state
+  amount: number
+
+when "Amount" changes
+  update amount

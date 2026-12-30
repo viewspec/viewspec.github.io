@@ -1,0 +1,15 @@
+screen "New Milestone"
+
+summary "Sets a financial target"
+
+View
+  Card
+    Text "Set a new milestone" size=lg
+    Text "Define your financial target and we'll help you pace your savings." size=sm
+    Form
+      Input "Goal Name" placeholder="e.g. New Car, Home Downpayment"
+      Grid columns=2 gap=md
+        Input "Target Amount"
+        Input "Target Date"
+      Button "Create Goal" width=full
+      Button "Cancel" width=full

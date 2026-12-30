@@ -1,0 +1,9 @@
+screen "Input Group"
+
+summary "A search box with an icon and a result count"
+
+View
+  Stack row gap=none
+    Icon "search"
+    Input "Search" label=hidden placeholder="Search..." width=full
+    Text "12 results" size=sm

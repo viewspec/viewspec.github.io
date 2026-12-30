@@ -1,0 +1,32 @@
+screen "Context Menu"
+
+summary "A menu that opens where the user presses"
+
+View
+  Card
+    Text "Right click here"
+    Text "Long press here"
+  Overlay "Page actions" placement=anchor label=hidden
+    Button "Back"
+      Badge "⌘["
+    Button "Forward"
+      Badge "⌘]"
+    Button "Reload"
+      Badge "⌘R"
+    Button "More Tools"
+      Icon "chevron-right"
+    Divider
+    Checkbox "Show Bookmarks"
+    Checkbox "Show Full URLs"
+    Divider
+    Radio "People"
+      Option "Pedro Duarte"
+      Option "Colm Tuite"
+  Overlay "More Tools" placement=anchor label=hidden
+    Button "Save Page..."
+    Button "Create Shortcut..."
+    Button "Name Window..."
+    Divider
+    Button "Developer Tools"
+    Divider
+    Button "Delete"

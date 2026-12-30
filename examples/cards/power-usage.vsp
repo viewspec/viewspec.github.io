@@ -1,0 +1,5 @@
+screen "Power Usage"
+
+resource PowerReadings
+
+show PowerReadings in "Power usage by hour"

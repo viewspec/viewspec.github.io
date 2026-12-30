@@ -1,0 +1,28 @@
+screen "Operations Dashboard"
+
+summary "Operational overview with metrics, alerts, and recent activity"
+
+View
+  Stack column gap=lg padding=md
+    Text "Operations Dashboard"
+    Grid columns=4 gap=md
+      Card
+        Text "Revenue"
+        Text "$42,800"
+      Card
+        Text "Orders"
+        Text "1,284"
+      Card
+        Text "Fulfillment"
+        Text "96%"
+      Card
+        Text "Open Alerts"
+        Text "7"
+    Layer
+      Card
+        Text "Critical alert"
+        Button "Acknowledge Alert"
+    Scroll vertical
+      List "Recent activity"
+        Text "Order #1042 shipped"
+        Text "Inventory threshold reached"

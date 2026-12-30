@@ -1,0 +1,13 @@
+screen "Checkbox"
+
+state
+  acceptsTerms: boolean
+  acceptsDetailedTerms: boolean
+  receivesNotifications: boolean
+  receivesDetailedNotifications: boolean
+
+when "Accept terms and conditions", "Accept terms and conditions, with details", "Enable notifications", or "Enable notifications, with details" changes
+  update acceptsTerms
+  update acceptsDetailedTerms
+  update receivesNotifications
+  update receivesDetailedNotifications

@@ -1,0 +1,11 @@
+screen "Alert Dialog"
+
+summary "A dialog that requires an answer before anything else"
+
+View
+  Button "Show Dialog"
+  Overlay "Are you absolutely sure?" placement=center
+    Text "This action cannot be undone. This will permanently delete your account from our servers."
+    Stack row end gap=sm
+      Button "Cancel"
+      Button "Continue"

@@ -1,0 +1,15 @@
+screen "Kbd"
+
+summary "Keyboard keys and a shortcut"
+
+View
+  Stack column center gap=md
+    Stack row gap=sm
+      Badge "⌘"
+      Badge "⇧"
+      Badge "⌥"
+      Badge "⌃"
+    Stack row gap=sm
+      Badge "Ctrl"
+      Text "+"
+      Badge "B"

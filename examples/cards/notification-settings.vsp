@@ -1,0 +1,18 @@
+screen "Notification Settings"
+
+form NotificationForm @savePreferences
+  field receivesTransactionAlerts
+    label "Transaction alerts"
+  field receivesSecurityAlerts
+    label "Security alerts"
+  field receivesGoalMilestones
+    label "Goal milestones"
+  field receivesMarketUpdates
+    label "Market updates"
+
+action savePreferences
+  input
+    receivesTransactionAlerts
+    receivesSecurityAlerts
+    receivesGoalMilestones
+    receivesMarketUpdates

@@ -1,0 +1,28 @@
+screen "Command"
+
+summary "A searchable list of commands"
+
+View
+  Card
+    Stack row gap=none
+      Icon "search"
+      Input "Command" label=hidden placeholder="Type a command or search..." width=full
+    Text "No results found."
+    List "Suggestions"
+      Button "Calendar"
+        Icon "calendar"
+      Button "Search Emoji"
+        Icon "smile"
+      Button "Calculator"
+        Icon "calculator"
+    Divider
+    List "Settings"
+      Button "Profile"
+        Icon "user"
+        Badge "⌘P"
+      Button "Billing"
+        Icon "credit-card"
+        Badge "⌘B"
+      Button "Settings"
+        Icon "settings"
+        Badge "⌘S"

@@ -1,0 +1,96 @@
+screen "Sidebar"
+
+summary "Application navigation with teams, sections, projects, and an account"
+
+View
+  Stack row gap=none height=full
+    Section "Sidebar" label=hidden width=sm
+      Button "Switch team" label=hidden width=full
+        Icon "gallery-vertical-end"
+        Text "Acme Inc"
+        Text "Enterprise"
+        Icon "chevrons-up-down"
+      Text "Platform" size=sm
+      Section "Playground"
+        Link "History"
+        Link "Starred"
+        Link "Settings"
+      Section "Models"
+        Link "Genesis"
+        Link "Explorer"
+        Link "Quantum"
+      Section "Documentation"
+        Link "Introduction"
+        Link "Get Started"
+        Link "Tutorials"
+        Link "Changelog"
+      Section "Settings"
+        Link "General"
+        Link "Team"
+        Link "Billing"
+        Link "Limits"
+      Text "Projects" size=sm
+      Stack row between
+        Link "Design Engineering"
+          Icon "frame"
+        Button "More project actions" label=hidden
+          Icon "more-horizontal"
+      Stack row between
+        Link "Sales & Marketing"
+          Icon "pie-chart"
+        Button "More project actions" label=hidden
+          Icon "more-horizontal"
+      Stack row between
+        Link "Travel"
+          Icon "map"
+        Button "More project actions" label=hidden
+          Icon "more-horizontal"
+      Button "More"
+        Icon "more-horizontal"
+      Button "shadcn" width=full
+        Image "shadcn" shape=circle
+        Text "m@example.com"
+        Icon "chevrons-up-down"
+    Stack column width=full padding=md
+      Button "Toggle Sidebar" label=hidden
+        Icon "panel-left"
+  Overlay "Teams" placement=anchor
+    Button "Acme Inc"
+      Icon "gallery-vertical-end"
+      Badge "⌘1"
+    Button "Acme Corp."
+      Icon "audio-waveform"
+      Badge "⌘2"
+    Button "Evil Corp."
+      Icon "command"
+      Badge "⌘3"
+    Divider
+    Button "Add team"
+      Icon "plus"
+  Overlay "Project actions" placement=anchor label=hidden
+    Button "View Project"
+      Icon "folder"
+    Button "Share Project"
+      Icon "forward"
+    Divider
+    Button "Delete Project"
+      Icon "trash"
+  Overlay "Account" placement=anchor label=hidden
+    Stack row gap=sm
+      Image "shadcn" shape=circle
+      Stack column gap=none
+        Text "shadcn"
+        Text "m@example.com" size=sm
+    Divider
+    Button "Upgrade to Pro"
+      Icon "sparkles"
+    Divider
+    Button "Account"
+      Icon "badge-check"
+    Button "Billing"
+      Icon "credit-card"
+    Button "Notifications"
+      Icon "bell"
+    Divider
+    Button "Log out"
+      Icon "log-out"

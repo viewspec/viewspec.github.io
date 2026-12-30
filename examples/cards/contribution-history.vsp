@@ -1,0 +1,5 @@
+screen "Contribution History"
+
+resource Contributions
+
+show Contributions in "Last 6 months of contribution activity"

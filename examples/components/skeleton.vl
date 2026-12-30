@@ -1,0 +1,10 @@
+screen "Skeleton"
+
+summary "The shape of a profile while it loads"
+
+View
+  Stack row gap=md
+    Skeleton shape=circle
+    Stack column gap=sm
+      Skeleton width=lg
+      Skeleton width=md

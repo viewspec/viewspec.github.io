@@ -1,0 +1,18 @@
+screen "Drawer"
+
+state
+  goal: number
+
+show goal in "350"
+
+when "Open Drawer" is pressed
+  open "Move Goal"
+
+when "Decrease" is pressed
+  update goal "10 less"
+
+when "Increase" is pressed
+  update goal "10 more"
+
+when "Cancel" is pressed
+  close "Move Goal"

@@ -1,0 +1,9 @@
+screen "Toast"
+
+summary "A short notice that disappears by itself"
+
+View
+  Button "Show Toast"
+  Overlay "Event has been created" placement=corner
+    Text "Sunday, December 03, 2023 at 9:00 AM" size=sm
+    Button "Undo"

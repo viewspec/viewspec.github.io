@@ -1,0 +1,11 @@
+screen "Distribute Track"
+
+summary "An empty state that starts the first release"
+
+View
+  Card
+    Stack column center gap=md
+      Icon "plus"
+      Text "Distribute Track" size=lg
+      Text "Upload your first master to start reaching listeners on Spotify, Apple Music, and more." size=sm
+      Button "Create Release"

@@ -1,0 +1,6 @@
+screen "Input OTP"
+
+summary "A one-time password in six boxes"
+
+View
+  Input "One-time password" label=hidden slots=6

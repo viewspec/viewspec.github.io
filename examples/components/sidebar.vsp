@@ -1,0 +1,34 @@
+screen "Sidebar"
+
+resource Teams
+
+state
+  activeTeam: Teams
+
+when "Toggle Sidebar" is pressed
+  toggle "Sidebar"
+
+when "Switch team" is pressed
+  toggle "Teams"
+
+when Button "Acme Inc", "Acme Corp.", or "Evil Corp." is pressed
+  update activeTeam
+  close "Teams"
+
+when Section "Playground" is pressed
+  toggle "Playground"
+
+when Section "Models" is pressed
+  toggle "Models"
+
+when Section "Documentation" is pressed
+  toggle "Documentation"
+
+when Section "Settings" is pressed
+  toggle "Settings"
+
+when "More project actions" is pressed
+  toggle "Project actions"
+
+when Button "shadcn" is pressed
+  toggle "Account"

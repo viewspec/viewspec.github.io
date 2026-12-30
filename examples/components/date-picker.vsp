@@ -1,0 +1,10 @@
+screen "Date Picker"
+
+state
+  selectedDate: optional date
+
+when "Pick a date" is pressed
+  toggle "Calendar"
+
+when "Date" changes
+  update selectedDate

@@ -1,0 +1,13 @@
+screen "Checkbox"
+
+summary "Checkboxes with and without a description"
+
+View
+  Stack column gap=md
+    Checkbox "Accept terms and conditions"
+    Checkbox "Accept terms and conditions, with details"
+    Text "By clicking this checkbox, you agree to the terms." size=sm
+    Checkbox "Enable notifications"
+    Card
+      Checkbox "Enable notifications, with details"
+      Text "You can enable or disable notifications at any time." size=sm

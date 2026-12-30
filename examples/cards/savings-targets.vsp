@@ -1,0 +1,5 @@
+screen "Savings Targets"
+
+resource SavingsTargets
+
+show each item in SavingsTargets like the samples in "Savings goals"

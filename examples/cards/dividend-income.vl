@@ -1,0 +1,33 @@
+screen "Dividend Income"
+
+summary "Quarterly dividends for each holding"
+
+View
+  Card
+    Stack row between
+      Stack column gap=none width=full
+        Text "Q2 Dividend Income" size=lg
+        Text "Quarterly dividend payouts across your portfolio holdings." size=sm
+      Button "Dismiss dividend income" label=hidden
+        Icon "x"
+    List "Holdings" label=hidden
+      Stack row between
+        Stack column gap=none
+          Text "Vanguard"
+          Text "450 Shares" size=sm
+        Chart "Vanguard quarterly dividends" kind=bar label=hidden width=sm
+      Stack row between
+        Stack column gap=none
+          Text "S&P 500 VOO"
+          Text "112 Shares" size=sm
+        Chart "S&P 500 VOO quarterly dividends" kind=bar label=hidden width=sm
+      Stack row between
+        Stack column gap=none
+          Text "Apple AAPL"
+          Text "85 Shares" size=sm
+        Chart "Apple AAPL quarterly dividends" kind=bar label=hidden width=sm
+      Stack row between
+        Stack column gap=none
+          Text "Realty Income"
+          Text "320 Shares" size=sm
+        Chart "Realty Income quarterly dividends" kind=bar label=hidden width=sm

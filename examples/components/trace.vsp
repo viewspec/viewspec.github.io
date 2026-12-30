@@ -1,0 +1,27 @@
+screen "Trace"
+
+resource Messages
+
+when "Thought for 5s" is pressed
+  toggle "Thought for 5s"
+
+when "Ran pnpm --version" is pressed
+  toggle "Ran pnpm --version"
+
+when "Ran git diff --stat HEAD~1 -- package.json pnpm-lock.yaml" is pressed
+  toggle "Ran git diff --stat HEAD~1 -- package.json pnpm-lock.yaml"
+
+when "Failed to run pnpm install --frozen-lockfile" is pressed
+  toggle "Failed to run pnpm install --frozen-lockfile"
+
+when "Used 2 sources" is pressed
+  toggle "Used 2 sources"
+
+when "pnpm install | pnpm.io" is pressed
+  transition "pnpm install | pnpm.io"
+
+when "Continuous Integration | pnpm.io" is pressed
+  transition "Continuous Integration | pnpm.io"
+
+when "Replay" is pressed
+  invalidate Messages

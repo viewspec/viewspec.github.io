@@ -1,0 +1,9 @@
+screen "Radio Group"
+
+summary "Picks one density"
+
+View
+  Radio "Density" label=hidden
+    Option "Default"
+    Option "Comfortable"
+    Option "Compact"

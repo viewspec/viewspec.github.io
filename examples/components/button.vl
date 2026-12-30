@@ -1,0 +1,9 @@
+screen "Button"
+
+summary "A text button and an icon button"
+
+View
+  Stack row gap=sm
+    Button "Button"
+    Button "Submit" label=hidden
+      Icon "arrow-up"

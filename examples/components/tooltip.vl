@@ -1,0 +1,7 @@
+screen "Tooltip"
+
+summary "Explains a button while the pointer is on it"
+
+View
+  Button "Hover"
+  Overlay "Add to library" placement=anchor

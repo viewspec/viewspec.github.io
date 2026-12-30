@@ -1,0 +1,11 @@
+screen "Resizable"
+
+state
+  firstColumnPercent: number
+  secondRowPercent: number
+
+when "Resize columns" is dragged
+  update firstColumnPercent
+
+when "Resize rows" is dragged
+  update secondRowPercent
