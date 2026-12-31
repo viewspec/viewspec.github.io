@@ -107,23 +107,30 @@ test("each example page shows every file's exact text and copies the whole file"
   }
 });
 
-test("each example page explains itself, and says so only when the screen holds more data", () => {
+test("each example page says what it shows, a shadcn/ui demo or a web build, and names extra data only when the screen holds it", () => {
   const lines = {
     en: {
+      shadcn: "The shadcn/ui demo and the two files that describe it. The same files can build other platforms.",
       web: "A web build of these two files. The same files can build other platforms.",
       extra: "This screen holds more data than the sample in the files.",
     },
     ko: {
+      shadcn: "shadcn/ui 데모와 그 화면을 적은 두 파일입니다. 같은 파일로 다른 플랫폼도 만들 수 있습니다.",
       web: "두 파일을 웹으로 만든 예입니다. 같은 파일로 다른 플랫폼도 만들 수 있습니다.",
       extra: "파일의 견본보다 많은 데이터를 넣었습니다.",
     },
   };
   for (const { language, root } of languages) {
-    for (const { id } of withPage) {
-      const main = textOf(read(`${root}examples/${id}/index.html`).match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "");
+    for (const { id, group, title } of withPage) {
+      const html = read(`${root}examples/${id}/index.html`);
+      const line = lines[language][group === "components" || group === "cards" ? "shadcn" : "web"];
       const extraData = /^export const extraData = true;$/m.test(readFileSync(`live/${id}.tsx`, "utf8"));
-      assert.ok(main.includes(lines[language].web), `${language} ${id} explanation`);
-      assert.equal(main.includes(lines[language].extra), extraData, `${language} ${id} extra-data sentence`);
+      const about = textOf(html.match(/<p class="about">([\s\S]*?)<\/p>/)?.[1] ?? "");
+      assert.equal(about, extraData ? `${line} ${lines[language].extra}` : line, `${language} ${id} explanation`);
+      if (language === "ko") {
+        const meta = (html.match(/<meta\b[^>]*>/g) ?? []).find((tag) => attribute(tag, "name") === "description") ?? "";
+        assert.equal(attribute(meta, "content"), `${title}. ${line}`, `${language} ${id} meta description`);
+      }
     }
   }
 });

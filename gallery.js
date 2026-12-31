@@ -131,9 +131,10 @@ ${groups.map(section).join("\n")}`,
   });
 }
 
-function detail(language, { id, title, summary, files, extraData, minWidth, minHeight, exceptions }) {
+function detail(language, { id, group, title, summary, files, extraData, minWidth, minHeight, exceptions }) {
   const page = content[language];
   const text = page.gallery;
+  const about = group === "components" || group === "cards" ? text.shadcn : text.web;
   const layouts = files.length > 2;
   const name = escape(title);
   const style = [minWidth && `--min-width: ${minWidth}px`, minHeight && `min-height: ${minHeight}px`].filter(Boolean).join("; ");
@@ -146,11 +147,11 @@ ${code(highlight(source), fileName)}
     language,
     path: `examples/${id}/`,
     title,
-    description: language === "en" ? summary : `${title}. ${text.web}`,
+    description: language === "en" ? summary : `${title}. ${about}`,
     main: `<p><a class="back" href="${page.path}examples/">${text.back}</a></p>
 <h1 lang="en">${name}</h1>
 <p class="summary" lang="en">${escape(summary)}</p>
-<p class="about">${text.web}${extraData ? ` ${text.extra}` : ""}</p>
+<p class="about">${about}${extraData ? ` ${text.extra}` : ""}</p>
 <div class="stage">
 <div class="screen">
 <div class="controls" hidden>${exceptions.length ? `<label for="result">${text.result}</label><select id="result"><option value="">${text.success}</option>${exceptions.map((exception) => `<option>${exception}</option>`).join("")}</select>` : ""}${layouts ? `<button type="button" class="layout">${text.narrow}</button>` : ""}</div>
