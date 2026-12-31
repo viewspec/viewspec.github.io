@@ -1,26 +1,17 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
 import { build as bundle } from "esbuild";
-import { examples, languages, repo, version, withPage } from "./e2e/gallery.js";
+import { buildCopy, examples, languages, repo, version, withPage } from "./e2e/gallery.js";
 
 const site = "https://viewspec.github.io";
 const work = mkdtempSync(join(tmpdir(), "gallery-test-"));
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
 /** Builds a copy of the project, so that no other test file's `dist/` is touched, and returns its `dist/`. */
-function build(name, change = () => {}) {
-  const copy = join(work, name);
-  const skipped = ["node_modules", "dist", "test-results", ".git"];
-  cpSync(".", copy, { recursive: true, filter: (source) => !skipped.includes(relative(".", source)) });
-  symlinkSync(resolve("node_modules"), join(copy, "node_modules"));
-  change(copy);
-  execFileSync(process.execPath, ["build.js"], { cwd: copy, stdio: ["ignore", "ignore", "pipe"] });
-  return join(copy, "dist");
-}
+const build = (name, change) => buildCopy(join(work, name), change);
 
 const dist = build("as-is");
 
@@ -65,12 +56,13 @@ function assertListed(root, pages, expectedSources) {
   }
 }
 
-test("the list holds all 101 examples: a page for each screen and pattern, a GitHub link for every other", () => {
+test("every one of the 101 examples is on the list and has a page", () => {
   assert.equal(examples.length, 101);
-  const ours = examples.filter(({ group }) => group === "screens" || group === "patterns");
-  assert.equal(ours.length, 20);
-  assert.deepEqual(withPage.map(({ id }) => id), ours.map(({ id }) => id), "live screens");
-  assertListed(dist, ours, examples.filter((example) => !ours.includes(example)));
+  const count = (group) => examples.filter((example) => example.group === group).length;
+  assert.equal(count("screens") + count("patterns"), 20);
+  assert.deepEqual([count("components"), count("cards")], [66, 15]);
+  assert.deepEqual(withPage.map(({ id }) => id), examples.map(({ id }) => id), "live screens");
+  assertListed(dist, examples, []);
 });
 
 test("each card shows its wireframe, title, and word", () => {
@@ -88,16 +80,13 @@ test("each card shows its wireframe, title, and word", () => {
   }
 });
 
-test("an example gets a page when its live screen is added and returns to the GitHub links when it is removed", () => {
-  const added = examples.find(({ id }) => id === "components/accordion");
-  const removed = examples.find(({ id }) => id === "patterns/message-composer");
+test("an example whose live screen is removed loses its page and returns to the GitHub links", () => {
+  const removed = ["patterns/message-composer", "components/alert", "cards/account-access"]
+    .map((id) => examples.find((example) => example.id === id));
   const changed = build("changed", (copy) => {
-    mkdirSync(join(copy, "live/components"), { recursive: true });
-    writeFileSync(join(copy, `live/${added.id}.tsx`), 'export const word = "View";\nexport default function Screen() {\n  return <p>Accordion</p>;\n}\n');
-    rmSync(join(copy, `live/${removed.id}.tsx`), { force: true });
+    for (const { id } of removed) rmSync(join(copy, `live/${id}.tsx`), { force: true });
   });
-  const pages = examples.filter((example) => example === added || (withPage.includes(example) && example !== removed));
-  assertListed(changed, pages, [removed]);
+  assertListed(changed, withPage.filter((example) => !removed.includes(example)), removed);
 });
 
 test("each example page shows every file's exact text and copies the whole file", () => {
@@ -118,23 +107,30 @@ test("each example page shows every file's exact text and copies the whole file"
   }
 });
 
-test("each example page explains itself, and says so only when the screen holds more data", () => {
+test("each example page says what it shows, a shadcn/ui demo or a web build, and names extra data only when the screen holds it", () => {
   const lines = {
     en: {
+      shadcn: "The shadcn/ui demo and the two files that describe it. The same files can build other platforms.",
       web: "A web build of these two files. The same files can build other platforms.",
       extra: "This screen holds more data than the sample in the files.",
     },
     ko: {
+      shadcn: "shadcn/ui 데모와 그 화면을 적은 두 파일입니다. 같은 파일로 다른 플랫폼도 만들 수 있습니다.",
       web: "두 파일을 웹으로 만든 예입니다. 같은 파일로 다른 플랫폼도 만들 수 있습니다.",
       extra: "파일의 견본보다 많은 데이터를 넣었습니다.",
     },
   };
   for (const { language, root } of languages) {
-    for (const { id } of withPage) {
-      const main = textOf(read(`${root}examples/${id}/index.html`).match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "");
+    for (const { id, group, title } of withPage) {
+      const html = read(`${root}examples/${id}/index.html`);
+      const line = lines[language][group === "components" || group === "cards" ? "shadcn" : "web"];
       const extraData = /^export const extraData = true;$/m.test(readFileSync(`live/${id}.tsx`, "utf8"));
-      assert.ok(main.includes(lines[language].web), `${language} ${id} explanation`);
-      assert.equal(main.includes(lines[language].extra), extraData, `${language} ${id} extra-data sentence`);
+      const about = textOf(html.match(/<p class="about">([\s\S]*?)<\/p>/)?.[1] ?? "");
+      assert.equal(about, extraData ? `${line} ${lines[language].extra}` : line, `${language} ${id} explanation`);
+      if (language === "ko") {
+        const meta = (html.match(/<meta\b[^>]*>/g) ?? []).find((tag) => attribute(tag, "name") === "description") ?? "";
+        assert.equal(attribute(meta, "content"), `${title}. ${line}`, `${language} ${id} meta description`);
+      }
     }
   }
 });
@@ -147,6 +143,47 @@ test("each live page is kept out of search and may neither connect nor submit a 
     const policy = content("http-equiv", "Content-Security-Policy").split(";").map((directive) => directive.trim());
     for (const directive of ["connect-src 'none'", "form-action 'none'"]) assert.ok(policy.includes(directive), `${id} CSP ${directive}`);
   }
+});
+
+/** The components whose original demo is drawn in shadcn/ui's rhea style, as every card is. */
+const rheaComponents = ["attachment", "bubble", "code-block", "marker", "message", "message-scroller", "trace"];
+
+test("each live page wears the one shadcn/ui style of its original demo: rhea for every card and seven components, else nova", () => {
+  for (const { id, group, name } of withPage) {
+    const style = group === "cards" || (group === "components" && rheaComponents.includes(name)) ? "rhea" : "nova";
+    const html = read(`/live/${id}/index.html`);
+    assert.equal(attribute(html.match(/<html\b[^>]*>/)[0], "class"), `style-${style}`, `${id} class`);
+    const sheets = (html.match(/<link\b[^>]*>/g) ?? []).filter((tag) => attribute(tag, "rel") === "stylesheet");
+    assert.deepEqual(sheets.map((tag) => attribute(tag, "href")), [`/live/assets/live-${style}.css`], `${id} stylesheets`);
+  }
+});
+
+test("each style's stylesheet holds the rules of that style and none of the other", () => {
+  for (const [style, other] of [["nova", "rhea"], ["rhea", "nova"]]) {
+    const css = read(`/live/assets/live-${style}.css`);
+    assert.ok(css.includes(`.style-${style} `), `live-${style}.css lacks .style-${style} rules`);
+    assert.ok(!css.includes(`.style-${other} `), `live-${style}.css holds .style-${other} rules`);
+  }
+});
+
+const append = (copy, file, text) => writeFileSync(join(copy, file), `${readFileSync(join(copy, file), "utf8")}${text}`);
+const failure = (name, change) => {
+  try {
+    build(name, change);
+  } catch (error) {
+    return String(error.stderr);
+  }
+  return assert.fail(`the build passes: ${name}`);
+};
+
+test("the build stops on a button that a product screen's .vsp says nothing about", () => {
+  const stderr = failure("unused-button", (copy) => append(copy, "examples/screens/login.vl", '    Button "Nobody listens"\n'));
+  assert.match(stderr, /Error: login: .*Nobody listens/);
+});
+
+test("the build stops on a demo's other mistakes, though its buttons may do nothing", () => {
+  const stderr = failure("demo-mistake", (copy) => append(copy, "examples/components/accordion.vsp", '\nwhen "Nothing here" is pressed\n  toggle "Nothing here"\n'));
+  assert.match(stderr, /Error: accordion: .*Nothing here/);
 });
 
 test("the notices name shadcn/ui and its MIT license, and every new page links them", () => {
@@ -162,8 +199,8 @@ test("the notices name shadcn/ui and its MIT license, and every new page links t
   }
 });
 
-/** The packages whose code or CSS the live screens ship, found by bundling them apart from `live.js`. */
-async function shippedPackages() {
+/** What esbuild puts in each script of the live screens, found by bundling them apart from `live.js`. */
+async function bundleScreens() {
   const { metafile } = await bundle({
     entryPoints: [...withPage.map(({ id }) => `live/${id}.tsx`), "live/lib/mount.tsx"],
     bundle: true,
@@ -177,6 +214,28 @@ async function shippedPackages() {
     metafile: true,
     logLevel: "error",
   });
+  return metafile;
+}
+
+test("no live screen loads the code of another live screen", async () => {
+  const { outputs } = await bundleScreens();
+  const screenSources = new Set(withPage.map(({ id }) => `live/${id}.tsx`));
+  const borrowed = Object.entries(outputs)
+    .filter(([, { entryPoint }]) => screenSources.has(entryPoint))
+    .flatMap(([path, { entryPoint }]) => {
+      const loaded = new Set([path]);
+      for (const script of loaded) {
+        for (const imported of outputs[script].imports) if (imported.path in outputs) loaded.add(imported.path);
+      }
+      const sources = [...loaded].flatMap((script) => Object.keys(outputs[script].inputs));
+      return sources.filter((source) => source !== entryPoint && screenSources.has(source)).map((source) => `${entryPoint} loads ${source}`);
+    });
+  assert.deepEqual(borrowed, []);
+});
+
+/** The packages whose code or CSS the live screens ship. */
+async function shippedPackages() {
+  const metafile = await bundleScreens();
   const code = Object.values(metafile.outputs)
     .flatMap(({ inputs }) => Object.entries(inputs))
     .filter(([, { bytesInOutput }]) => bytesInOutput > 0)

@@ -26,7 +26,13 @@ export function highlight(source) {
 /** A named block can scroll sideways, so the keyboard must reach it. */
 export const code = (source, name) => `<pre${name ? ` tabindex="0" role="group" aria-label="${name}"` : ""}><code>${source}</code></pre>`;
 
-/** Reads a pair of examples, stops the build when it has a mistake, and draws its wireframe to `dist/<drawing>`. */
+/** The groups drawn from shadcn/ui demos, whose buttons may do nothing, as in the original. */
+const demoGroups = ["components", "cards"];
+
+/**
+ * Reads a pair of examples, stops the build when it has a mistake, and draws its wireframe to `dist/<drawing>`.
+ * In a demo group, a button that the `.vsp` says nothing about is not a mistake.
+ */
 export function loadExample(group, name, drawing) {
   const read = (file) => readFileSync(`examples/${group}/${file}`, "utf8");
   const [vl, vsp] = [read(`${name}.vl`), read(`${name}.vsp`)];
@@ -35,7 +41,8 @@ export function loadExample(group, name, drawing) {
   const layouts = [{ fileName: `${name}.vl`, result: layout }, ...(mobile ? [{ fileName: `${name}.mobile.vl`, result: parseViewLayout(mobile) }] : [])];
   const spec = parseViewSpec(vsp);
   const problems = [...layouts.flatMap(({ result }) => result.diagnostics), ...spec.diagnostics, ...validatePair(spec, `${name}.vsp`, layouts)];
-  if (problems.length > 0) throw new Error(`${name}: ${problems[0].message}`);
+  const mistakes = demoGroups.includes(group) ? problems.filter((problem) => problem.code !== "vsp.button.unused") : problems;
+  if (mistakes.length > 0) throw new Error(`${name}: ${mistakes[0].message}`);
   const svg = renderWireframe(layout);
   writeFileSync(`dist/${drawing}`, svg);
   const [, width, height] = svg.match(/width="([\d.]+)" height="([\d.]+)"/);

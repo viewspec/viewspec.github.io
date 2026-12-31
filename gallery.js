@@ -32,7 +32,8 @@ function read(group, name, live) {
   const word = module.match(/^export const word = "(.*)";$/m)?.[1];
   if (!word || !files.some(([, text]) => text.includes(word))) throw new Error(`live/${id}.tsx: export a word that its example holds`);
   const extraData = /^export const extraData = true;$/m.test(module);
-  return { ...example, files, word, extraData, width, height, exceptions: [...new Set(exceptionNames(spec.nodes))] };
+  const [minWidth, minHeight] = ["minWidth", "minHeight"].map((name) => module.match(new RegExp(`^export const ${name} = (\\d+);$`, "m"))?.[1]);
+  return { ...example, files, word, extraData, minWidth, minHeight, width, height, exceptions: [...new Set(exceptionNames(spec.nodes))] };
 }
 
 const fill = (text, file) => text.replace("{file}", file);
@@ -130,12 +131,14 @@ ${groups.map(section).join("\n")}`,
   });
 }
 
-function detail(language, { id, title, summary, files, extraData, exceptions }) {
+function detail(language, { id, group, title, summary, files, extraData, minWidth, minHeight, exceptions }) {
   const page = content[language];
   const text = page.gallery;
+  const about = group === "components" || group === "cards" ? text.shadcn : text.web;
   const layouts = files.length > 2;
   const name = escape(title);
-  const frame = `<iframe title="${text.frame}: ${name}" src="/live/${id}/"></iframe>`;
+  const style = [minWidth && `--min-width: ${minWidth}px`, minHeight && `min-height: ${minHeight}px`].filter(Boolean).join("; ");
+  const frame = `<iframe title="${text.frame}: ${name}" src="/live/${id}/"${style ? ` style="${style}"` : ""}></iframe>`;
   const file = ([fileName, source], index) => `<div class="file"${layouts && index < 2 ? ` data-layout="${index ? "narrow" : "wide"}"` : ""}>
 <div class="name"><p><code>${fileName}</code></p><p class="copy-status" role="status"></p><button type="button" aria-label="${fill(text.copyFile, fileName)}" data-copy="${escape(source)}" data-copied="${fill(text.copied, fileName)}">${page.copy}</button></div>
 ${code(highlight(source), fileName)}
@@ -144,16 +147,16 @@ ${code(highlight(source), fileName)}
     language,
     path: `examples/${id}/`,
     title,
-    description: language === "en" ? summary : `${title}. ${text.web}`,
+    description: language === "en" ? summary : `${title}. ${about}`,
     main: `<p><a class="back" href="${page.path}examples/">${text.back}</a></p>
 <h1 lang="en">${name}</h1>
 <p class="summary" lang="en">${escape(summary)}</p>
-<p class="about">${text.web}${extraData ? ` ${text.extra}` : ""}</p>
+<p class="about">${about}${extraData ? ` ${text.extra}` : ""}</p>
 <div class="stage">
 <div class="screen">
 <div class="controls" hidden>${exceptions.length ? `<label for="result">${text.result}</label><select id="result"><option value="">${text.success}</option>${exceptions.map((exception) => `<option>${exception}</option>`).join("")}</select>` : ""}${layouts ? `<button type="button" class="layout">${text.narrow}</button>` : ""}</div>
 <div class="window"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-${layouts ? `<div class="scroller" tabindex="0" role="group" aria-label="${text.frame}">${frame}</div>` : frame}
+${layouts || minWidth ? `<div class="scroller" tabindex="0" role="group" aria-label="${text.frame}">${frame}</div>` : frame}
 </div>
 </div>
 <div class="files">

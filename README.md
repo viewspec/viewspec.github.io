@@ -18,7 +18,11 @@ Add one file, `live/<group>/<name>.tsx`, named like the example in `examples/`. 
 
 `pnpm test` also expects `e2e/<group>/<name>.spec.js`, where a test title names each `when`, `show`, and `disable` line, validation rule, and action result of the `.vsp` file, such as `email validation required`. `lines.test.js` lists the ones that are missing.
 
-The components in `live/ui/` are copied from [shadcn/ui](https://github.com/shadcn-ui/ui) at commit `b37b8de86abf8da35698ac8a0249118959330ed6` (MIT, see `live/ui/LICENSE.md`).
+The `components/` and `cards/` screens are the [shadcn/ui](https://github.com/shadcn-ui/ui) demos behind those examples, at commit `b37b8de86abf8da35698ac8a0249118959330ed6` (MIT, see `live/ui/LICENSE.md`). The components in `live/ui/` come from the same commit; `live/ui/CHANGES.md` lists what differs, in them and in each demo.
+
+A screen in one of those two groups may also export `style = "rhea"` to use that shadcn/ui style (`live/rhea.css`) instead of `nova`. They share one browser test, `e2e/shadcn.spec.js`: each `.vl` text is on the screen, and each `when` line does what the original demo does, from the data in `e2e/shadcn/`. A screen that needs a desktop width, such as the sidebar, may export `minWidth = 768`: its page gives the frame at least that many pixels and scrolls it sideways, except on a phone. One that needs a tall frame, such as the drawer, may export `minHeight = 550`: its page's frame is at least that tall on every screen.
+
+`patches/` adds the license file to the packages that ship without one, so that `dist/third-party-notices.txt` can hold it.
 
 ## Run
 

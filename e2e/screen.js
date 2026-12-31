@@ -37,6 +37,21 @@ export async function expectFailed(page, message) {
   await expect(anyNextScreen(page)).toHaveCount(0);
 }
 
+/** Presses `trigger` from the keyboard, with the pointer out of the way, so that pointing at it cannot be what shows `held`. */
+export async function pressUnpointed(page, trigger, held) {
+  await page.mouse.move(0, 0);
+  await trigger.focus();
+  await expect(held).toBeHidden();
+  await trigger.press("Enter");
+  await expect(held).toBeVisible();
+}
+
+/** A popup that is closing stays visible while its exit animation runs, so an open one is told apart by its state attribute. */
+export async function expectStaysOpen(popup) {
+  await expect(popup).toHaveAttribute("data-open", "");
+  await expect(popup).toBeVisible();
+}
+
 /** Picks an option of the select named `label`. */
 export async function choose(page, label, option) {
   await page.getByRole("combobox", { name: label, exact: true }).click();
@@ -58,16 +73,23 @@ export function vlTexts(file) {
 
 const namedRoles = ["dialog", "group", "img", "list", "listbox", "navigation", "region", "table"];
 
+/** A menu item's name is its label followed by its keyboard shortcut, such as `Back ⌘[`. */
+const menuItemRoles = ["menuitem", "menuitemcheckbox", "menuitemradio"];
+const withShortcut = (label) => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[⇧⌘⌥⌃]+\\+?\\S$`);
+
+/** The visible elements that show `text` now, as visible text or as an accessible name. */
+export function shownAs(page, text) {
+  const exact = { exact: true };
+  const named = namedRoles.reduce(
+    (locator, role) => locator.or(page.getByRole(role, { name: text, exact: true })),
+    page.getByText(text, exact).or(page.getByLabel(text, exact)).or(page.getByPlaceholder(text, exact)).or(page.getByAltText(text, exact)),
+  );
+  return menuItemRoles.reduce((locator, role) => locator.or(page.getByRole(role, { name: withShortcut(text) })), named).filter({ visible: true });
+}
+
 /** Expects each text to be on the screen now, as visible text or as an accessible name. */
 export async function expectShown(page, texts) {
-  const exact = { exact: true };
-  for (const text of texts) {
-    const found = namedRoles.reduce(
-      (locator, role) => locator.or(page.getByRole(role, { name: text, exact: true })),
-      page.getByText(text, exact).or(page.getByLabel(text, exact)).or(page.getByPlaceholder(text, exact)).or(page.getByAltText(text, exact)),
-    );
-    await expect.soft(found.filter({ visible: true }).first(), `"${text}" on the screen`).toBeVisible();
-  }
+  for (const text of texts) await expect.soft(shownAs(page, text).first(), `"${text}" on the screen`).toBeVisible();
 }
 
 /**
@@ -91,20 +113,26 @@ export async function watchPrivacy(page) {
   };
 }
 
-/** Expects, in light and dark at `width` px wide, no horizontal overflow of the page and zero axe violations. */
-export async function expectAccessibleAt(page, width) {
+/** Expects, in light and dark at `width` px wide, no horizontal overflow of the page, then runs `check` in that theme. */
+export async function expectFitsAt(page, width, check = async () => {}) {
   await page.setViewportSize({ width, height: 720 });
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running" || animation.effect.getComputedTiming().endTime === Infinity));
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running" || !(animation.timeline instanceof DocumentTimeline) || animation.effect.getComputedTiming().endTime === Infinity));
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect.soft(scrollWidth, `page width in ${colorScheme}`).toBeLessThanOrEqual(width);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
-    expect.soft(found, `axe in ${colorScheme}`).toEqual([]);
+    expect.soft(scrollWidth, `page width at ${width}px in ${colorScheme}`).toBeLessThanOrEqual(width);
+    await check(colorScheme);
   }
 }
+
+/** `expectFitsAt` with zero axe violations in both themes. */
+export const expectAccessibleAt = (page, width) =>
+  expectFitsAt(page, width, async (colorScheme) => {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
+    expect.soft(found, `axe at ${width}px in ${colorScheme}`).toEqual([]);
+  });
 
 /** `expectAccessibleAt` at 320px, the narrowest supported width. */
 export const expectAccessibleAt320 = (page) => expectAccessibleAt(page, 320);

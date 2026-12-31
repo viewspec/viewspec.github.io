@@ -1,9 +1,14 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { examples, languages, withPage } from "./gallery.js";
-import { expectAccessibleAt, openScreen } from "./screen.js";
+import { buildCopy, examples, languages, withPage } from "./gallery.js";
+import { expectAccessibleAt, expectFitsAt, openScreen } from "./screen.js";
 
 const example = (id) => examples.find((item) => item.id === id);
+/** The shadcn/ui examples, whose demos keep their original axe violations. */
+const isDemo = (id) => /^(components|cards)\//.test(id);
 
 async function open(page, path) {
   const response = await page.goto(path);
@@ -31,6 +36,33 @@ const outside = (urls, baseURL) => urls.filter((url) => ![new URL(baseURL).origi
 /** The widths of the live frame, of the room it has, and of what that room scrolls. */
 const frameSize = (page) =>
   page.locator("iframe").evaluate((frame) => ({ frame: frame.clientWidth, room: frame.parentElement.clientWidth, content: frame.parentElement.scrollWidth }));
+
+/**
+ * The parts of a screen that start left of the page, where no scrolling reaches them, as a centered part wider than the screen does.
+ * Parts that their own box scrolls or clips, and parts placed out of the flow, are not counted.
+ */
+const cutOffLeft = (page) =>
+  page.locator("#root > *").evaluate((screen) => {
+    const boxed = (element) => {
+      for (let box = element.parentElement; box && box !== screen; box = box.parentElement) {
+        if (getComputedStyle(box).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    return [...screen.querySelectorAll("*")]
+      .filter((element) => {
+        const { width, left } = element.getBoundingClientRect();
+        const { position, visibility } = getComputedStyle(element);
+        return width > 1 && left < -1 && visibility !== "hidden" && !["absolute", "fixed"].includes(position) && !boxed(element);
+      })
+      .map((element) => `${element.tagName.toLowerCase()} ${element.getAttribute("data-slot") ?? ""} at ${Math.round(element.getBoundingClientRect().left)}px`);
+  });
+
+/** The screen scrolls in a box of its own, so a part wider than the screen widens that box, not the document. */
+async function expectScreenFits(page, width) {
+  const { content, room } = await page.locator("#root > *").evaluate((screen) => ({ content: screen.scrollWidth, room: screen.clientWidth }));
+  expect.soft(content, `screen content width at ${width}px`).toBeLessThanOrEqual(room);
+}
 
 const radio = (page, name) => page.getByRole("radio", { name, exact: true });
 const groupHeading = (page, name) => page.getByRole("heading", { level: 2, name, exact: true });
@@ -90,12 +122,22 @@ test.describe("list", () => {
   }
 
   test("search and group also filter the examples that are not here yet", async ({ page }) => {
-    await open(page, "/examples/?group=components&q=accordion");
-    await expect(radio(page, "Components")).toBeChecked();
-    await expect(page.getByRole("link", { name: "Accordion", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Alert Dialog", exact: true })).toBeHidden();
-    await expect(page.getByRole("heading", { level: 3, name: "Not here yet", exact: true })).toBeVisible();
-    await expect(groupHeading(page, "Cards")).toBeHidden();
+    test.setTimeout(90_000);
+    const work = mkdtempSync(join(tmpdir(), "gallery-spec-"));
+    try {
+      const dist = buildCopy(join(work, "copy"), (copy) => {
+        for (const group of ["components", "cards"]) rmSync(join(copy, "live", group), { recursive: true, force: true });
+      });
+      await page.route((url) => url.pathname === "/examples/", (route) => route.fulfill({ path: join(dist, "examples/index.html"), contentType: "text/html" }));
+      await open(page, "/examples/?group=components&q=accordion");
+      await expect(radio(page, "Components")).toBeChecked();
+      await expect(page.getByRole("link", { name: "Accordion", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Alert Dialog", exact: true })).toBeHidden();
+      await expect(page.getByRole("heading", { level: 3, name: "Not here yet", exact: true })).toBeVisible();
+      await expect(groupHeading(page, "Cards")).toBeHidden();
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
   });
 
   const empty = [
@@ -157,11 +199,21 @@ test.describe("layout", () => {
   }
 
   /** 320px is covered by each screen's own spec, in the states that it opens. */
-  for (const { id } of withPage) {
+  for (const { id } of withPage.filter(({ id }) => !isDemo(id))) {
     test(`/live/${id}/ does not overflow and has no axe violation at 375, 768, and 1280px`, async ({ page }) => {
       await openScreen(page, id);
       await expect(page.locator("#root > *").first()).toBeVisible();
       for (const width of [375, 768, 1280]) await test.step(`at ${width}px`, () => expectAccessibleAt(page, width));
+    });
+  }
+
+  for (const { id } of withPage.filter(({ id }) => isDemo(id))) {
+    test(`/live/${id}/ does not overflow at 320, 375, 768, and 1280px`, async ({ page }) => {
+      await openScreen(page, id);
+      await expect(page.locator("#root > *").first()).toBeVisible();
+      for (const width of [320, 375, 768, 1280]) await test.step(`at ${width}px`, () => expectFitsAt(page, width, () => expectScreenFits(page, width)));
+      await page.setViewportSize({ width: 320, height: 720 });
+      await expect.poll(() => cutOffLeft(page), "parts that no sideways scroll can reach at 320px").toEqual([]);
     });
   }
 
@@ -204,7 +256,7 @@ test.describe("loading", () => {
       const requested = urls.map((url) => url.pathname);
       expect(requested).toContain(`/live/${id}/`);
       const others = withPage.filter((other) => other.id !== id);
-      expect(requested.filter((path) => others.some((other) => path.includes(other.id)))).toEqual([]);
+      expect(requested.filter((path) => others.some((other) => new RegExp(`/${other.id}(?![\\w-])`).test(path)))).toEqual([]);
       expect(outside(urls, baseURL)).toEqual([]);
 
       const result = page.getByRole("combobox", { name: "Next action result", exact: true });
@@ -222,20 +274,26 @@ test.describe("landmarks", () => {
     return counts.reduce((sum, count) => sum + count, 0);
   };
 
+  /** Demos whose original code holds its own `<main>` (`SidebarInset`), with the number of main landmarks they make. */
+  const ownMains = { "components/sidebar": 2 };
+
   for (const { id, title } of withPage) {
     test(`/examples/${id}/ has one main landmark with its live screen, and so does /live/${id}/ alone`, async ({ page }) => {
+      const expected = ownMains[id] ?? 1;
       await page.emulateMedia({ reducedMotion: "reduce" });
       await open(page, `/examples/${id}/`);
       await expect(liveFrame(page, title).locator("#root > *").first()).toBeVisible();
-      const embedded = await new AxeBuilder({ page }).analyze();
-      const landmarks = embedded.violations.map((violation) => violation.id).filter((rule) => ["landmark-unique", "landmark-no-duplicate-main"].includes(rule));
-      expect.soft(landmarks, "axe across the page and its frame").toEqual([]);
-      expect.soft(await mains(page), "main landmarks across the page and its frame").toBe(1);
+      if (!isDemo(id)) {
+        const embedded = await new AxeBuilder({ page }).analyze();
+        const landmarks = embedded.violations.map((violation) => violation.id).filter((rule) => ["landmark-unique", "landmark-no-duplicate-main"].includes(rule));
+        expect.soft(landmarks, "axe across the page and its frame").toEqual([]);
+      }
+      expect.soft(await mains(page), "main landmarks across the page and its frame").toBe(expected);
 
       await open(page, `/live/${id}/`);
       await expect(page.locator("#root > *").first()).toBeVisible();
-      expect(await mains(page), "main landmarks of the live screen alone").toBe(1);
-      expect((await new AxeBuilder({ page }).analyze()).violations.map((violation) => violation.id), "axe on the live screen alone").toEqual([]);
+      expect(await mains(page), "main landmarks of the live screen alone").toBe(expected);
+      if (!isDemo(id)) expect((await new AxeBuilder({ page }).analyze()).violations.map((violation) => violation.id), "axe on the live screen alone").toEqual([]);
     });
   }
 });
@@ -355,6 +413,59 @@ test.describe("example page", () => {
     expect(room).toBeLessThan(720);
     expect({ frame, content }).toEqual({ frame: 720, content: 720 });
   });
+
+  for (const [width, height] of [[1280, 900], [375, 812], [320, 568]]) {
+    test(`at ${width}x${height} the open drawer's Submit and Cancel are inside the live frame, and Cancel closes it`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, "/examples/components/drawer/");
+      const screen = liveFrame(page, "Drawer");
+      await screen.getByRole("button", { name: "Open Drawer", exact: true }).click();
+      const drawer = screen.getByRole("dialog");
+      await expect(drawer).toBeVisible();
+      /** As a user does, scrolls the outer page until the live frame is in view. */
+      await page.locator('iframe[title="Live screen: Drawer"]').evaluate((frame) => frame.scrollIntoView({ block: "end" }));
+      const cancel = drawer.getByRole("button", { name: "Cancel", exact: true });
+      for (const name of ["Submit", "Cancel"]) {
+        const button = drawer.getByRole("button", { name, exact: true });
+        const outsideFrame = () =>
+          button.evaluate((element) => {
+            const { top, right, bottom, left } = element.getBoundingClientRect();
+            return Math.round(Math.max(0, -top, -left, bottom - innerHeight, right - innerWidth));
+          });
+        await expect.soft.poll(outsideFrame, `px of ${name} outside the frame`).toBe(0);
+      }
+      await cancel.click({ timeout: 5_000 });
+      await expect(drawer).toBeHidden();
+    });
+  }
+
+  for (const [root, frameName] of [["/", "Live screen"], ["/ko/", "실제 화면"]]) {
+    test(`${root}: the sidebar demo gets its desktop width, scrolling sideways in its frame, except on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, `${root}examples/components/sidebar/`);
+      const screen = liveFrame(page, "Sidebar");
+      const entry = screen.getByText("Playground", { exact: true });
+      await expect(entry).toBeInViewport();
+      const group = page.getByRole("group", { name: frameName, exact: true });
+      await expect(group.locator("iframe")).toBeVisible();
+      await expect(group).toHaveAttribute("tabindex", "0");
+      const wide = await frameSize(page);
+      expect(wide.frame).toBeGreaterThanOrEqual(768);
+      const scrolled = await group.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+        return element.scrollLeft;
+      });
+      expect(scrolled, "the frame's container scrolls to the frame's right edge").toBe(wide.frame - wide.room);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+
+      await page.setViewportSize({ width: 375, height: 800 });
+      await page.reload();
+      await expect(screen.getByRole("button", { name: "Toggle Sidebar", exact: true })).toBeVisible();
+      await expect(entry).toBeHidden();
+      const { frame, room, content } = await frameSize(page);
+      expect({ frame, content }, "on a phone the frame is as wide as its room").toEqual({ frame: room, content: room });
+    });
+  }
 
   test("at 1280x860 the message composer's field is inside the first view", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
