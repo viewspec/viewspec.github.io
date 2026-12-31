@@ -36,5 +36,7 @@ The components are the `base` demos named like the example, except `drawer` and 
 - `questionnaire`, `toast`: render the `Toaster`.
 - `questionnaire`: a `w-full max-w-md min-w-0` box around the demo.
 - Every card: a `w-full max-w-sm` box around it.
+- `sidebar`: no centering wrapper; `minWidth = 768` asks for a desktop-wide frame.
+- `drawer`: `minHeight = 550` asks for a tall frame.
 - `collapsible`, `data-table`, `input`, `message-scroller`, `skeleton`, `tabs`, `ui-elements`: a wrapper gives the width, or lets a wider demo scroll sideways.
 - `contribution-history`, `dividend-income`: the chart and the "Savings Plan" card show at every width; upstream hides them below a breakpoint that a frame never reaches.
