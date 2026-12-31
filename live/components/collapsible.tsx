@@ -51,7 +51,7 @@ export const word = "Section";
 export default function Screen() {
   return (
     <div className="flex min-h-full items-center justify-center p-4">
-      <div className="relative min-w-0 overflow-x-auto">
+      <div className="relative min-w-0 overflow-x-auto p-1">
         <CollapsibleDemo />
       </div>
     </div>
