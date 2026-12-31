@@ -30,9 +30,11 @@ The components are the `base` demos named like the example, except `drawer` and 
 - `attachment`: the photos are our drawing.
 - `avatar`, `message`, `sidebar`: the avatars are our drawings.
 - `breadcrumb`: an unused `next/link` import is gone.
-- `chart`: base `card` and `chart` instead of `new-york-v4`.
+- `chart`: base `card` and `chart` instead of `new-york-v4`; a `w-full max-w-3xl min-w-0` box around the demo.
 - `navigation-menu`: `next/link` is `<a>`; a docs link opens the "Next screen" page; the first panel is no wider than the frame.
 - `popover`: the popup is no wider than the room it has.
 - `questionnaire`, `toast`: render the `Toaster`.
+- `questionnaire`: a `w-full max-w-md min-w-0` box around the demo.
+- Every card: a `w-full max-w-sm` box around it.
 - `collapsible`, `data-table`, `input`, `message-scroller`, `skeleton`, `tabs`, `ui-elements`: a wrapper gives the width, or lets a wider demo scroll sideways.
 - `contribution-history`, `dividend-income`: the chart and the "Savings Plan" card show at every width; upstream hides them below a breakpoint that a frame never reaches.
